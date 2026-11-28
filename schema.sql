@@ -1,0 +1,37 @@
+CREATE TABLE IF NOT EXISTS users(
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ name TEXT UNIQUE NOT NULL, salt TEXT NOT NULL, pass_hash TEXT NOT NULL,
+ created_day INTEGER NOT NULL, last_play_day INTEGER NOT NULL,
+ balance INTEGER NOT NULL DEFAULT 0, lifetime INTEGER NOT NULL DEFAULT 0,
+ clan_id INTEGER, flagged INTEGER NOT NULL DEFAULT 0, device_id TEXT,
+ notified_7500 INTEGER NOT NULL DEFAULT 0, last_reminder_day INTEGER NOT NULL DEFAULT 0,
+ warned_inactive INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, created INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS wallet_entries(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, amount INTEGER NOT NULL,
+ kind TEXT NOT NULL, note TEXT, day INTEGER NOT NULL, ts INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS we_user ON wallet_entries(user_id);
+CREATE TABLE IF NOT EXISTS ad_events(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, ad_id TEXT UNIQUE NOT NULL, user_id INTEGER NOT NULL,
+ income INTEGER NOT NULL, credited INTEGER NOT NULL, day INTEGER NOT NULL, ts INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS ad_day ON ad_events(day, user_id);
+CREATE TABLE IF NOT EXISTS clans(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE NOT NULL, leader_id INTEGER NOT NULL, created_day INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS daily_activity(day INTEGER NOT NULL, user_id INTEGER NOT NULL, PRIMARY KEY(day,user_id));
+CREATE TABLE IF NOT EXISTS clan_daily(
+ day INTEGER NOT NULL, clan_id INTEGER NOT NULL, active_members INTEGER NOT NULL,
+ income INTEGER NOT NULL, leader_credit INTEGER NOT NULL, PRIMARY KEY(day,clan_id));
+CREATE TABLE IF NOT EXISTS notices(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, kind TEXT NOT NULL, text TEXT NOT NULL,
+ day INTEGER NOT NULL, read INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS nt_user ON notices(user_id);
+CREATE TABLE IF NOT EXISTS payouts(
+ id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, amount INTEGER NOT NULL,
+ pay_info TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_day INTEGER NOT NULL,
+ created_ts INTEGER NOT NULL, decided_ts INTEGER, admin_note TEXT);
+CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+INSERT OR IGNORE INTO settings VALUES
+ ('min_withdraw','15000'),('notice_amount','7500'),('reminder_from_day','15'),
+ ('inactive_days','31'),('active_clan_min','50'),('leader_share','0.70'),
+ ('user_share','0.10'),('money_start_users','500000'),('force_money_on','0'),
+ ('max_ads_per_day','60'),('money_on','0');

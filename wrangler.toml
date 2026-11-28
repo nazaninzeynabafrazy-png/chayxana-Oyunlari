@@ -1,12 +1,14 @@
-name = "play"
+name = "cayxana-money"
 main = "worker.js"
 compatibility_date = "2025-01-01"
 
-[assets]
-directory = "./"
-binding = "ASSETS"
-run_worker_first = ["/clan/*", "/ping", "/count", "/ref", "/refs", "/version"]
+[[d1_databases]]
+binding = "DB"
+database_name = "cayxana-money"
+database_id = "PUT-YOUR-D1-ID-HERE"
 
-[[services]]
-binding = "COUNTER"
-service = "parlour-counter"
+[triggers]
+crons = ["35 20 * * *"]   # 00:05 Tehran time every day
+
+[vars]
+ALLOWED_ORIGINS = "*"

@@ -7640,6 +7640,7 @@ function openGame(id) {
       else if (id === 'allscores') renderAllGamesScore();
       else if (id === 'chesslessons') renderChessLessons();
       else if (id === 'gemstats') renderGemStats();
+      else if (id === 'wallettest') renderWalletTest();
     });
   };
   const launchResume = () => {
@@ -20309,6 +20310,73 @@ function snUpdateHud() {
     lb.innerHTML = top.map((s, i) => `<li class="${s.isPlayer ? 'me' : ''}"><span class="sn-dot" style="background:${s.color}"></span>${s.name}<b>${Math.floor(s.segs.length)}</b></li>`).join('');
   }
 }
+/* ---------------- WALLET (TEST MODE) ----------------
+   Play-money prototype of the money rules. Hidden from normal players: open the page with ?wallet=test .
+   Nothing real is paid. Real balances will live on a server (see the Money System Plan). */
+const WALLET = { MIN: 15000, HALF: 7500, REMIND_DAY: 15, EXPIRE_DAYS: 31, CLAN_ACTIVE: 50, USERS_START: 500000, DAY: 86400000 };
+function walletState() {
+  const d = safeGet('wallet-test', null);
+  return Object.assign({ balance: 0, lastPlay: Date.now(), halfNoticeDone: false, remindedOn: '', leader: false, activeMembers: 0, totalUsers: 0, requests: [], log: [] }, d || {});
+}
+function walletSave(w) { safeSet('wallet-test', w); }
+function walletNote(w, text) { w.log.unshift({ t: Date.now(), text }); if (w.log.length > 30) w.log.length = 30; }
+function walletIdleDays(w) { return Math.floor((Date.now() - w.lastPlay) / WALLET.DAY); }
+function walletCheck(w) {
+  const idle = walletIdleDays(w), today = new Date().toISOString().slice(0, 10);
+  if (w.balance >= WALLET.HALF && !w.halfNoticeDone) { w.halfNoticeDone = true; walletNote(w, 'Notice: you reached ' + WALLET.HALF.toLocaleString() + ' Tomans, half of the minimum. Keep playing toward ' + WALLET.MIN.toLocaleString() + '!'); }
+  if (w.balance < WALLET.HALF) w.halfNoticeDone = false;
+  if (idle >= WALLET.EXPIRE_DAYS && w.balance > 0) { walletNote(w, 'Credit lost: no play for ' + idle + ' days. ' + w.balance.toLocaleString() + ' Tomans removed.'); w.balance = 0; w.halfNoticeDone = false; }
+  else if (idle >= WALLET.REMIND_DAY && w.balance > 0 && w.remindedOn !== today) { w.remindedOn = today; walletNote(w, 'Reminder: ' + idle + ' days without playing. Credit is lost after ' + WALLET.EXPIRE_DAYS + ' days (' + (WALLET.EXPIRE_DAYS - idle) + ' left).'); }
+  walletSave(w);
+}
+function renderWalletTest() {
+  const w = walletState(); walletCheck(w);
+  const T = n => Math.round(n).toLocaleString();
+  const idle = walletIdleDays(w), pct = Math.min(100, w.balance / WALLET.MIN * 100);
+  const checks = [
+    ['Clan leader', w.leader],
+    ['Active clan: ' + WALLET.CLAN_ACTIVE + '+ members play daily (now ' + w.activeMembers + ')', w.activeMembers >= WALLET.CLAN_ACTIVE],
+    ['Payouts open: ' + T(WALLET.USERS_START) + '+ users (now ' + T(w.totalUsers) + ')', w.totalUsers >= WALLET.USERS_START],
+    ['Balance at least ' + T(WALLET.MIN) + ' Tomans', w.balance >= WALLET.MIN]
+  ];
+  const ok = checks.every(c => c[1]);
+  view.innerHTML = `
+    <h2 class="game-title">Wallet <span style="font-size:.5em;background:#c2392d;color:#fff;padding:3px 8px;border-radius:6px;vertical-align:middle">TEST MODE</span></h2>
+    <p class="game-sub">Play money only. Nothing real is paid. This screen tests the money rules before the real system is built.</p>
+    <div style="max-width:640px">
+      <div style="font-size:42px;font-weight:700;margin:8px 0" id="wBal">${T(w.balance)} <span style="font-size:18px;font-weight:400">Tomans</span></div>
+      <div style="position:relative;height:16px;background:rgba(255,255,255,.12);border-radius:8px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#d4a84b"></div><div style="position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;opacity:.8;margin:4px 0 14px"><span>0</span><span>${T(WALLET.HALF)} (notice)</span><span>${T(WALLET.MIN)} (minimum)</span></div>
+      <p>Days without playing: <b>${idle}</b> · Credit is lost after <b>${WALLET.EXPIRE_DAYS}</b> days (${Math.max(0, WALLET.EXPIRE_DAYS - idle)} left) · Reminders start on day <b>${WALLET.REMIND_DAY}</b>.</p>
+      <h3 class="hub-section-title">Payout checklist (clan leaders)</h3>
+      <ul style="list-style:none;padding:0">${checks.map(c => `<li>${c[1] ? '✅' : '⬜'} ${c[0]}</li>`).join('')}</ul>
+      <div class="btn-row"><button class="btn" id="wReq" type="button" ${ok ? '' : 'disabled'}>Request manual payout (test)</button></div>
+      <h3 class="hub-section-title">Notices</h3>
+      <ul id="wLog" style="padding-left:18px">${w.log.length ? w.log.map(l => `<li>${new Date(l.t).toLocaleDateString()} — ${l.text}</li>`).join('') : '<li style="opacity:.7">No notices yet.</li>'}</ul>
+      <h3 class="hub-section-title">Payout requests (test)</h3>
+      <ul style="padding-left:18px">${w.requests.length ? w.requests.map(r => `<li>${new Date(r.t).toLocaleDateString()} — ${T(r.amount)} Tomans — pending (you pay it by hand)</li>`).join('') : '<li style="opacity:.7">None.</li>'}</ul>
+      <h3 class="hub-section-title">Test tools</h3>
+      <div class="btn-row" style="flex-wrap:wrap;gap:8px">
+        <button class="btn ghost" data-add="1000" type="button">+1,000</button><button class="btn ghost" data-add="2500" type="button">+2,500</button><button class="btn ghost" data-add="7500" type="button">+7,500</button>
+        <button class="btn ghost" id="wIdle15" type="button">Idle 15 days</button><button class="btn ghost" id="wIdle31" type="button">Idle 31 days</button><button class="btn ghost" id="wPlay" type="button">I played today</button>
+        <button class="btn ghost" id="wLeader" type="button">Leader: ${w.leader ? 'on' : 'off'}</button>
+        <button class="btn ghost" id="wMem" type="button">Members: ${w.activeMembers} (+25)</button>
+        <button class="btn ghost" id="wUsers" type="button">Users: ${T(w.totalUsers)} (+250,000)</button>
+        <button class="btn ghost" id="wReset" type="button">Reset all</button>
+      </div>
+    </div>`;
+  const again = (fn) => () => { const s = walletState(); fn(s); walletCheck(s); renderWalletTest(); };
+  view.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', again(s => { s.balance += +b.dataset.add; })));
+  document.getElementById('wIdle15').addEventListener('click', again(s => { s.lastPlay = Date.now() - 15 * WALLET.DAY; }));
+  document.getElementById('wIdle31').addEventListener('click', again(s => { s.lastPlay = Date.now() - 31 * WALLET.DAY; }));
+  document.getElementById('wPlay').addEventListener('click', again(s => { s.lastPlay = Date.now(); s.remindedOn = ''; }));
+  document.getElementById('wLeader').addEventListener('click', again(s => { s.leader = !s.leader; }));
+  document.getElementById('wMem').addEventListener('click', again(s => { s.activeMembers = (s.activeMembers + 25) % 125; }));
+  document.getElementById('wUsers').addEventListener('click', again(s => { s.totalUsers = (s.totalUsers + 250000) % 750000; }));
+  document.getElementById('wReset').addEventListener('click', () => { walletSave({}); walletSave(walletState()); renderWalletTest(); });
+  document.getElementById('wReq').addEventListener('click', again(s => { if (s.balance >= WALLET.MIN) { s.requests.unshift({ t: Date.now(), amount: s.balance }); walletNote(s, 'Payout requested: ' + s.balance.toLocaleString() + ' Tomans (test).'); s.balance = 0; s.halfNoticeDone = false; } }));
+}
+
 let snKeysBound = false, snRot180 = false;
 function renderSnakeArena(resume) {
   snStats = safeGet('sn-stats', { best: 0, kills: 0, wins: 0 });
@@ -24406,6 +24474,7 @@ function a11yLabelPass() {
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
 
+try { if (/[?&]wallet=test/.test(location.search)) setTimeout(() => { try { openGame('wallettest'); } catch (e) {} }, 600); } catch (e) {}
 (function () {
   const b = document.createElement('button'); b.id = 'gameFsBtn'; b.type = 'button'; b.title = 'Full screen'; b.textContent = '\u26F6';
   const de = document.documentElement;

@@ -11,7 +11,7 @@
    POSTBACK_SECRET = another long password (give it to the ad network)
 6. Worker -> Settings -> Trigger Events -> Cron -> add:  35 20 * * *
    (runs every day at 00:05 Tehran time)
-7. Open https://chayxana-money.<your-name>.workers.dev/admin
+7. Open https://chayxana-zenginlik.<your-name>.workers.dev/admin
    Type ADMIN_KEY -> Stats. You should see users: 0.
 
 Test: Admin -> change setting force_money_on = 1 to try payouts. Set it back to 0 after.

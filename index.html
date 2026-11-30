@@ -16062,8 +16062,8 @@ function renderGemStats() {
     <div class="bj-stats" style="margin:14px 0;">
       <div><b>💎 ${bal}</b>Balance</div><div><b>${earned + earlier}</b>Earned</div><div><b>${spent}</b>Spent</div>
     </div>
-    <h3 class="hub-section-title" style="margin-top:6px;">Wallet (Tomans)</h3>
-    <div id="gsWallet" style="margin-bottom:16px;font-size:14px;">Loading…</div>
+    <h3 class="hub-section-title" id="gsWalletH" style="margin-top:6px;display:none;">Wallet (Tomans)</h3>
+    <div id="gsWallet" style="margin-bottom:16px;font-size:14px;display:none;">Loading…</div>
     <h3 class="hub-section-title" style="margin-top:6px;">Earned from</h3>
     <div style="margin-bottom:16px;">${bars}</div>
     <h3 class="hub-section-title" style="margin-top:6px;">Gems won in each game</h3>
@@ -16074,6 +16074,8 @@ function renderGemStats() {
   `;
   (async () => {
     const box = document.getElementById('gsWallet'); if (!box) return;
+    if (!(await moneyWalletVisible())) return;
+    box.style.display = ''; const hh = document.getElementById('gsWalletH'); if (hh) hh.style.display = '';
     const open = '<div class="btn-row" style="margin-top:8px;"><button class="btn ghost" id="gsWalletOpen" type="button">Open wallet</button></div>';
     let html = 'Log in to see your wallet. ' + open;
     try {
@@ -20410,6 +20412,24 @@ async function moneyCall(path, body) {
   if (r.status === 401) safeSet('money-token', '');
   return j;
 }
+/* The wallet stays hidden until the server says the game has 1,000+ visits in a day. */
+async function moneyWalletVisible() {
+  try {
+    const c = safeGet('money-vis', null);
+    if (c && Date.now() - c.t < 600000) return !!c.v;
+    const r = await fetch(MONEY_API + '/public/status'); const j = await r.json();
+    safeSet('money-vis', { t: Date.now(), v: !!j.wallet_visible });
+    return !!j.wallet_visible;
+  } catch (e) { return false; }
+}
+async function moneyVisitPing() {
+  try {
+    const day = new Date().toISOString().slice(0, 10);
+    if (safeGet('money-visit-day', '') === day) return;
+    const r = await fetch(MONEY_API + '/public/visit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ device_id: moneyDevice() }) });
+    if (r.ok) safeSet('money-visit-day', day);
+  } catch (e) {}
+}
 async function moneyPingOnce() { try { if (moneyToken() && !sessionStorage.getItem('money-pinged')) { sessionStorage.setItem('money-pinged', '1'); await moneyCall('/api/ping', {}); } } catch (e) {} }
 async function renderWalletLive(msg) {
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -24567,6 +24587,7 @@ function a11yLabelPass() {
 try { if (/[?&]wallet=test/.test(location.search)) setTimeout(() => { try { openGame('wallettest'); } catch (e) {} }, 600); } catch (e) {}
 try { if (/[?&]wallet=live/.test(location.search)) setTimeout(() => { try { openGame('walletlive'); } catch (e) {} }, 600); } catch (e) {}
 try { setTimeout(moneyPingOnce, 3000); } catch (e) {}
+try { setTimeout(moneyVisitPing, 2500); } catch (e) {}
 (function () {
   const b = document.createElement('button'); b.id = 'gameFsBtn'; b.type = 'button'; b.title = 'Full screen'; b.textContent = '\u26F6';
   const de = document.documentElement;

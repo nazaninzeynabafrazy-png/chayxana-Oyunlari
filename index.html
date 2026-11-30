@@ -7645,6 +7645,7 @@ function openGame(id) {
       else if (id === 'chesslessons') renderChessLessons();
       else if (id === 'gemstats') renderGemStats();
       else if (id === 'wallettest') renderWalletTest();
+      else if (id === 'walletlive') renderWalletLive();
     });
   };
   const launchResume = () => {
@@ -20381,6 +20382,75 @@ function renderWalletTest() {
   document.getElementById('wReq').addEventListener('click', again(s => { if (s.balance >= WALLET.MIN) { s.requests.unshift({ t: Date.now(), amount: s.balance }); walletNote(s, 'Payout requested: ' + s.balance.toLocaleString() + ' Tomans (test).'); s.balance = 0; s.halfNoticeDone = false; } }));
 }
 
+/* ---------------- WALLET (LIVE, talks to the money server) ----------------
+   Hidden: opened with ?wallet=live. Nothing is paid before the money rules switch on (500,000 users). */
+const MONEY_API = 'https://chayxana-zenginligi.chayxana-oyunlari.workers.dev';
+function moneyToken() { return safeGet('money-token', ''); }
+function moneyDevice() { let d = safeGet('money-device', ''); if (!d) { d = Math.random().toString(36).slice(2) + Date.now().toString(36); safeSet('money-device', d); } return d; }
+async function moneyCall(path, body) {
+  const h = { 'content-type': 'application/json' }; const t = moneyToken(); if (t) h.authorization = 'Bearer ' + t;
+  const r = await fetch(MONEY_API + path, { method: body ? 'POST' : 'GET', headers: h, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({ error: 'bad_response' }));
+  if (r.status === 401) safeSet('money-token', '');
+  return j;
+}
+async function moneyPingOnce() { try { if (moneyToken() && !sessionStorage.getItem('money-pinged')) { sessionStorage.setItem('money-pinged', '1'); await moneyCall('/api/ping', {}); } } catch (e) {} }
+async function renderWalletLive(msg) {
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const T = n => Math.round(n || 0).toLocaleString();
+  const errTxt = { bad_login: 'Wrong name or password.', name_taken: 'This name is taken.', bad_input: 'Name: 3-24 letters or numbers. Password: at least 6 characters.', too_many_accounts_on_device: 'Too many accounts on this device.', login_required: 'Please log in.', payouts_not_open_yet: 'Payouts are not open yet.', below_minimum: 'Balance is below the minimum.', already_pending: 'You already have a payout waiting.', account_under_review: 'Your account is under review.', pay_info_required: 'Write your payment details.', already_in_clan: 'You are already in a clan.', no_clan: 'Clan not found.', leader_cannot_leave: 'A clan leader cannot leave.' };
+  const say = (j) => j && j.error ? (errTxt[j.error] || ('Error: ' + j.error)) : '';
+  view.innerHTML = '<h2 class="game-title">Wallet</h2><p class="game-sub">Loading…</p>';
+  if (!moneyToken()) {
+    view.innerHTML = `<h2 class="game-title">Wallet</h2>
+      <p class="game-sub">Log in or create an account to keep your wallet.</p>
+      <div style="max-width:420px">${msg ? `<p style="color:#e07a5f">${esc(msg)}</p>` : ''}
+        <input id="mName" placeholder="Name" autocomplete="username" style="width:100%;padding:10px;margin:4px 0;box-sizing:border-box">
+        <input id="mPass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" style="width:100%;padding:10px;margin:4px 0;box-sizing:border-box">
+        <div class="btn-row"><button class="btn" id="mLogin" type="button">Log in</button><button class="btn ghost" id="mReg" type="button">Create account</button></div></div>`;
+    const go = (reg) => async () => {
+      const name = document.getElementById('mName').value.trim(), password = document.getElementById('mPass').value;
+      try { const j = await moneyCall(reg ? '/api/register' : '/api/login', { name, password, device_id: moneyDevice() });
+        if (j.token) { safeSet('money-token', j.token); renderWalletLive(); } else renderWalletLive(say(j)); }
+      catch (e) { renderWalletLive('Cannot reach the server. Check your internet.'); }
+    };
+    document.getElementById('mLogin').addEventListener('click', go(false));
+    document.getElementById('mReg').addEventListener('click', go(true));
+    return;
+  }
+  let w, cl;
+  try { await moneyCall('/api/ping', {}); w = await moneyCall('/api/wallet'); cl = await moneyCall('/api/clan'); }
+  catch (e) { view.innerHTML = '<h2 class="game-title">Wallet</h2><p class="game-sub">Cannot reach the server. Check your internet.</p>'; return; }
+  if (w.error) { renderWalletLive(w.error === 'login_required' ? '' : say(w)); return; }
+  const min = w.min_withdraw, pct = Math.min(100, w.user.balance / min * 100), clan = cl && cl.clan;
+  view.innerHTML = `<h2 class="game-title">Wallet — ${esc(w.user.name)}</h2>
+    <p class="game-sub">${w.money_on ? 'Payouts are open.' : 'Payouts are not open yet. Your balance is saved.'}</p>
+    <div style="max-width:640px">${msg ? `<p style="color:#e07a5f">${esc(msg)}</p>` : ''}
+      <div style="font-size:42px;font-weight:700;margin:8px 0">${T(w.user.balance)} <span style="font-size:18px;font-weight:400">Tomans</span></div>
+      <div style="position:relative;height:16px;background:rgba(255,255,255,.12);border-radius:8px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#d4a84b"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;opacity:.8;margin:4px 0 14px"><span>0</span><span>${T(min)} (minimum)</span></div>
+      <p>Credit is lost after 31 days without playing (${w.days_until_forfeit} days left).</p>
+      <h3 class="hub-section-title">Clan</h3>
+      ${clan ? `<p><b>${esc(clan.name)}</b> (id ${clan.id}) — ${clan.members} members, ${clan.active_today}/${clan.active_needed} active today${clan.is_leader ? ' — you are the leader' : ''}.</p>${clan.is_leader ? '' : '<div class="btn-row"><button class="btn ghost" id="mLeave" type="button">Leave clan</button></div>'}` :
+      `<input id="mClanName" placeholder="New clan name" style="width:60%;padding:10px;box-sizing:border-box"> <button class="btn" id="mClanNew" type="button">Create</button><br>
+       <input id="mClanId" placeholder="Clan id number" inputmode="numeric" style="width:60%;padding:10px;margin-top:6px;box-sizing:border-box"> <button class="btn ghost" id="mClanJoin" type="button">Join</button>`}
+      <h3 class="hub-section-title">Request payout</h3>
+      <input id="mPay" placeholder="Card number or payment details" style="width:100%;padding:10px;box-sizing:border-box">
+      <div class="btn-row"><button class="btn" id="mReq" type="button" ${w.money_on && w.user.balance >= min ? '' : 'disabled'}>Request manual payout</button></div>
+      <h3 class="hub-section-title">Notices</h3>
+      <ul style="padding-left:18px">${w.notices.length ? w.notices.map(n => `<li>${esc(n.text)}</li>`).join('') : '<li style="opacity:.7">No notices yet.</li>'}</ul>
+      <h3 class="hub-section-title">Payout requests</h3>
+      <ul style="padding-left:18px">${w.payouts.length ? w.payouts.map(p => `<li>${T(p.amount)} Tomans — ${esc(p.status)}</li>`).join('') : '<li style="opacity:.7">None.</li>'}</ul>
+      <div class="btn-row"><button class="btn ghost" id="mOut" type="button">Log out</button></div></div>`;
+  const act = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', async () => { try { const j = await fn(); renderWalletLive(say(j) || (j && j.ok ? 'Done.' : '')); } catch (e) { renderWalletLive('Cannot reach the server.'); } }); };
+  act('mClanNew', () => moneyCall('/api/clan/create', { name: document.getElementById('mClanName').value }));
+  act('mClanJoin', () => moneyCall('/api/clan/join', { clan_id: document.getElementById('mClanId').value }));
+  act('mLeave', () => moneyCall('/api/clan/leave', {}));
+  act('mReq', () => moneyCall('/api/payout/request', { pay_info: document.getElementById('mPay').value }));
+  document.getElementById('mOut').addEventListener('click', () => { safeSet('money-token', ''); renderWalletLive(); });
+  moneyCall('/api/notices/read', {}).catch(() => {});
+}
+
 let snKeysBound = false, snRot180 = false;
 function renderSnakeArena(resume) {
   snStats = safeGet('sn-stats', { best: 0, kills: 0, wins: 0 });
@@ -24479,6 +24549,8 @@ function a11yLabelPass() {
 })();
 
 try { if (/[?&]wallet=test/.test(location.search)) setTimeout(() => { try { openGame('wallettest'); } catch (e) {} }, 600); } catch (e) {}
+try { if (/[?&]wallet=live/.test(location.search)) setTimeout(() => { try { openGame('walletlive'); } catch (e) {} }, 600); } catch (e) {}
+try { setTimeout(moneyPingOnce, 3000); } catch (e) {}
 (function () {
   const b = document.createElement('button'); b.id = 'gameFsBtn'; b.type = 'button'; b.title = 'Full screen'; b.textContent = '\u26F6';
   const de = document.documentElement;

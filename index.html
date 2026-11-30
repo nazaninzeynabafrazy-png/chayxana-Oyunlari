@@ -16062,6 +16062,8 @@ function renderGemStats() {
     <div class="bj-stats" style="margin:14px 0;">
       <div><b>💎 ${bal}</b>Balance</div><div><b>${earned + earlier}</b>Earned</div><div><b>${spent}</b>Spent</div>
     </div>
+    <h3 class="hub-section-title" style="margin-top:6px;">Wallet (Tomans)</h3>
+    <div id="gsWallet" style="margin-bottom:16px;font-size:14px;">Loading…</div>
     <h3 class="hub-section-title" style="margin-top:6px;">Earned from</h3>
     <div style="margin-bottom:16px;">${bars}</div>
     <h3 class="hub-section-title" style="margin-top:6px;">Gems won in each game</h3>
@@ -16070,6 +16072,20 @@ function renderGemStats() {
     <div style="margin-bottom:6px;font-size:13px;">Square tiles: ${chips('sq')}</div>
     <div style="margin-bottom:22px;font-size:13px;">Curved pieces: ${chips('cv')}</div>
   `;
+  (async () => {
+    const box = document.getElementById('gsWallet'); if (!box) return;
+    const open = '<div class="btn-row" style="margin-top:8px;"><button class="btn ghost" id="gsWalletOpen" type="button">Open wallet</button></div>';
+    let html = 'Log in to see your wallet. ' + open;
+    try {
+      if (typeof moneyToken === 'function' && moneyToken()) {
+        const w = await moneyCall('/api/wallet');
+        if (w && w.user) html = '<div class="bj-stats" style="margin:0;"><div><b>' + Math.round(w.user.balance).toLocaleString() + '</b>Balance (Tomans)</div><div><b>' + Math.round(w.user.lifetime || 0).toLocaleString() + '</b>Earned in total</div><div><b>' + Math.round(w.min_withdraw).toLocaleString() + '</b>Minimum payout</div></div>' + open;
+        else html = 'Wallet not available right now. ' + open;
+      }
+    } catch (e) { html = 'Wallet not available right now. ' + open; }
+    box.innerHTML = html;
+    const ob = document.getElementById('gsWalletOpen'); if (ob) ob.addEventListener('click', () => openGame('walletlive'));
+  })();
 }
 
 function renderChessLessons() {

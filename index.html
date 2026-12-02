@@ -7120,6 +7120,7 @@ function adsHasRealAds() { return !!((typeof window !== 'undefined' && window.Pa
 function adsPickHouse() { const pool = adsSponsors().length ? adsSponsors() : ADS.houseAds; return pool[Math.floor(Math.random() * pool.length)] || { title: 'Ad', text: '', url: '' }; }
 function adsEsc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function adsShow(kind, done) {
+  if (kind !== 'rewarded' && typeof shopIsPremium === 'function' && shopIsPremium()) { done(true); return; }
   const net = (typeof window !== 'undefined') && window.ParlourAds;
   const fn = net && (kind === 'rewarded' ? net.showRewarded : net.showInterstitial);
   if (typeof fn === 'function') {
@@ -7230,12 +7231,13 @@ function renderGemsBar() {
   const bar = document.createElement('div');
   bar.className = 'gems-bar'; bar.id = 'gemsBar';
   bar.innerHTML = `<div class="gems-top"><div class="gems-balance">💎 <b id="gemsBal">0</b> <span>gems</span></div><div class="gems-info" id="gemsInfo"></div></div>
-    <div class="gems-actions"><button class="btn" id="gemsWatch" type="button"></button><button class="btn ghost" id="gemsInvite" type="button">Invite friends</button><button class="btn ghost" id="gemsClan" type="button">Clan</button></div>`;
+    <div class="gems-actions"><button class="btn" id="gemsWatch" type="button"></button><button class="btn ghost" id="gemsInvite" type="button">Invite friends</button><button class="btn ghost" id="gemsClan" type="button">Clan</button><button class="btn ghost" id="gemsShop" type="button" style="display:none"></button></div>`;
   setTimeout(() => {
     const w = document.getElementById('gemsWatch'), i = document.getElementById('gemsInvite');
     if (w) w.addEventListener('click', gemsWatchAd);
     if (i) i.addEventListener('click', refShowDialog);
     const cb = document.getElementById('gemsClan'); if (cb) { cb.textContent = clT('Clan'); cb.addEventListener('click', clanShowDialog); }
+    const sb = document.getElementById('gemsShop'); if (sb) { sb.textContent = '🛒 ' + shT('Shop'); sb.addEventListener('click', () => openGame('shop')); if (bazaarOK) sb.style.display = ''; }
     gemsRefreshBar();
   }, 0);
   return bar;
@@ -7646,6 +7648,7 @@ function openGame(id) {
       else if (id === 'gemstats') renderGemStats();
       else if (id === 'wallettest') renderWalletTest();
       else if (id === 'walletlive') renderWalletLive();
+      else if (id === 'shop') renderShop();
     });
   };
   const launchResume = () => {
@@ -24600,6 +24603,152 @@ try { setTimeout(moneyVisitPing, 2500); } catch (e) {}
   document.addEventListener('fullscreenchange', () => { b.textContent = document.fullscreenElement ? '\u2715' : '\u26F6'; setTimeout(() => window.dispatchEvent(new Event('resize')), 250); });
   (document.body ? Promise.resolve() : new Promise(r => document.addEventListener('DOMContentLoaded', r))).then(() => document.body.appendChild(b));
 })();
+
+/* ================= BAZAAR SHOP =================
+   Only appears in the Bazaar Android build (native plugin "BazaarPay" must answer isAvailable()).
+   In the web version and in the Myket build nothing is shown.
+   PLACEHOLDERS: replace rsaKey with the real key from the Bazaar panel, and check the product ids.
+   While rsaKey starts with PUT_ the Shop opens but buying is switched off.
+   Native plugin contract (all calls get { rsaKey }; purchases are verified by Poolakey with that key):
+     isAvailable() -> { available: true }
+     getSkuDetails({ ids }) -> { items: [{ productId, price, title }] }
+     purchase({ productId, type: 'inapp' | 'subs', payload }) -> { productId, orderId, purchaseToken, purchaseState: 0 }
+     consume({ purchaseToken }) -> {}
+     getPurchases() -> { items: [...] }        (bought, not yet consumed)
+     getSubscriptions() -> { items: [...] }    (active subscriptions)
+   Rejections: message contains "cancel" when the player cancelled. */
+const BAZAAR = {
+  rsaKey: 'PUT_RSA_KEY_HERE',
+  gems: [ { id: 'gems_100', gems: 100 }, { id: 'gems_500', gems: 500 } ],
+  premium: 'premium_month'
+};
+const SHOP_TX = {
+  fa: { 'Shop': 'فروشگاه', 'Buy gems': 'خرید جواهر', 'Buy': 'خرید', 'Premium (1 month)': 'پریمیوم (یک ماه)',
+    'No full-screen ads while Premium is active.': 'تا وقتی پریمیوم فعال است، تبلیغ تمام‌صفحه نمایش داده نمی‌شود.',
+    'Payments go through Bazaar.': 'پرداخت از طریق بازار انجام می‌شود.',
+    'Thank you! Gems added.': 'ممنون! جواهر اضافه شد.', 'Thank you! Premium is active.': 'ممنون! پریمیوم فعال شد.',
+    'Purchase cancelled.': 'خرید لغو شد.', 'Premium is active.': 'پریمیوم فعال است.',
+    'Could not finish the purchase. If money was taken, reopen the app and your gems will be restored.': 'خرید کامل نشد. اگر پول کسر شده، برنامه را دوباره باز کنید تا جواهر شما برگردد.',
+    'Shop is not ready yet.': 'فروشگاه هنوز آماده نیست.', 'Restore purchases': 'بازیابی خریدها', 'Checking…': 'در حال بررسی…', 'Your gems': 'جواهر شما', 'gems': 'جواهر' },
+  azb: { 'Shop': 'ماغازا', 'Buy gems': 'گؤهر آل', 'Buy': 'آل', 'Premium (1 month)': 'پرمیوم (۱ آی)',
+    'No full-screen ads while Premium is active.': 'پرمیوم آکتیو اولاندا بوتون‌اکران رکلام گؤستریلمیر.',
+    'Payments go through Bazaar.': 'اؤدنیش بازار واسطه‌سی ایله اولور.',
+    'Thank you! Gems added.': 'ساغ اول! گؤهرلر آرتیریلدی.', 'Thank you! Premium is active.': 'ساغ اول! پرمیوم آکتیو اولدو.',
+    'Purchase cancelled.': 'آلیش لغو اولدو.', 'Premium is active.': 'پرمیوم آکتیودیر.',
+    'Could not finish the purchase. If money was taken, reopen the app and your gems will be restored.': 'آلیش تاماملانمادی. اگر پول چیخیلیبسا، پروقرامی یئنیدن آچ، گؤهرلرین قایتاریلاجاق.',
+    'Shop is not ready yet.': 'ماغازا هله حاضیر دئییل.', 'Restore purchases': 'آلیشلاری بربا ائت', 'Checking…': 'یوخلانیر…', 'Your gems': 'گؤهرلرین', 'gems': 'گؤهر' }
+};
+function shT(s) { const d = SHOP_TX[APP_LANG]; return (d && d[s]) || s; }
+let bazaarOK = false, bazaarBusy = false, shopPrices = {};
+function bazaarPlugin() {
+  try { const C = window.Capacitor; if (C && C.Plugins && C.Plugins.BazaarPay) return C.Plugins.BazaarPay; } catch (e) {}
+  return null;
+}
+function bazaarConfigured() { return typeof BAZAAR.rsaKey === 'string' && BAZAAR.rsaKey.length > 100 && !/^PUT_/.test(BAZAAR.rsaKey); }
+function shopOrders() { const o = safeGet('bz-orders', []); return Array.isArray(o) ? o : []; }
+function shopPayload() { return 'cy-' + adsClientId() + '-' + Date.now().toString(36); }
+function shopIsPremium() { const c = safeGet('bz-premium', null); return !!(c && c.v && (Date.now() - c.t) < 7 * 86400000); }
+
+/* consume FIRST, deliver only after consume succeeded, never deliver the same orderId twice */
+async function bazaarDeliverGems(item, p) {
+  const P = bazaarPlugin(); if (!P || !p || !p.purchaseToken) throw new Error('bad_purchase');
+  await P.consume({ rsaKey: BAZAAR.rsaKey, purchaseToken: p.purchaseToken });
+  const key = String(p.orderId || p.purchaseToken);
+  const done = shopOrders();
+  if (done.indexOf(key) >= 0) return false;
+  done.push(key); safeSet('bz-orders', done.slice(-300));
+  gemsAdd(item.gems, 'purchase');
+  return true;
+}
+/* at every start: finish purchases that were paid but not consumed (app closed, no internet...) */
+async function bazaarRecover() {
+  const P = bazaarPlugin(); if (!P) return 0; let n = 0;
+  try {
+    const r = await P.getPurchases({ rsaKey: BAZAAR.rsaKey });
+    for (const p of ((r && r.items) || [])) {
+      const item = BAZAAR.gems.find(g => g.id === p.productId);
+      if (item) { try { if (await bazaarDeliverGems(item, p)) n += item.gems; } catch (e) {} }
+    }
+  } catch (e) {}
+  if (n) { try { gemsToast('+' + n + ' 💎'); } catch (e) {} }
+  return n;
+}
+async function shopRefreshPremium() {
+  const P = bazaarPlugin(); if (!P) return;
+  try {
+    const r = await P.getSubscriptions({ rsaKey: BAZAAR.rsaKey });
+    const has = ((r && r.items) || []).some(p => p.productId === BAZAAR.premium);
+    safeSet('bz-premium', { t: Date.now(), v: has });
+  } catch (e) { /* offline: keep the last answer */ }
+}
+async function shopLoadPrices() {
+  const P = bazaarPlugin(); if (!P || !bazaarConfigured()) return;
+  try {
+    const ids = BAZAAR.gems.map(g => g.id).concat([BAZAAR.premium]);
+    const r = await P.getSkuDetails({ rsaKey: BAZAAR.rsaKey, ids });
+    ((r && r.items) || []).forEach(s => { shopPrices[s.productId] = s.price; });
+  } catch (e) {}
+}
+function shopShowButton() { const b = document.getElementById('gemsShop'); if (b) b.style.display = ''; }
+async function bazaarInit() {
+  const P = bazaarPlugin(); if (!P) return;
+  try { const r = await P.isAvailable(); bazaarOK = !!(r && r.available); } catch (e) { bazaarOK = false; }
+  if (!bazaarOK) return;
+  shopShowButton();
+  if (bazaarConfigured()) { await bazaarRecover(); await shopRefreshPremium(); }
+}
+function shopErrText(e) { return /cancel/i.test(String((e && (e.message || e.code)) || e)) ? 'Purchase cancelled.' : 'Could not finish the purchase. If money was taken, reopen the app and your gems will be restored.'; }
+async function shopBuyGems(item) {
+  const P = bazaarPlugin(); if (!P || !bazaarConfigured() || bazaarBusy) return;
+  bazaarBusy = true; let msg = '';
+  try {
+    const p = await P.purchase({ rsaKey: BAZAAR.rsaKey, productId: item.id, type: 'inapp', payload: shopPayload() });
+    if (!p || p.productId !== item.id) throw new Error('bad_purchase');
+    await bazaarDeliverGems(item, p); msg = 'Thank you! Gems added.';
+  } catch (e) { msg = shopErrText(e); if (msg !== 'Purchase cancelled.') bazaarRecover(); }
+  bazaarBusy = false; renderShop(msg);
+}
+async function shopBuyPremium() {
+  const P = bazaarPlugin(); if (!P || !bazaarConfigured() || bazaarBusy) return;
+  bazaarBusy = true; let msg = '';
+  try {
+    const p = await P.purchase({ rsaKey: BAZAAR.rsaKey, productId: BAZAAR.premium, type: 'subs', payload: shopPayload() });
+    if (!p || p.productId !== BAZAAR.premium) throw new Error('bad_purchase');
+    safeSet('bz-premium', { t: Date.now(), v: true }); msg = 'Thank you! Premium is active.';
+  } catch (e) { msg = shopErrText(e); }
+  bazaarBusy = false; renderShop(msg);
+}
+async function shopRestore() {
+  if (bazaarBusy || !bazaarConfigured()) return; bazaarBusy = true;
+  const n = await bazaarRecover(); await shopRefreshPremium();
+  bazaarBusy = false; renderShop(n ? 'Thank you! Gems added.' : '');
+}
+function renderShop(msg) {
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  if (!document.getElementById('shopCss')) {
+    const st = document.createElement('style'); st.id = 'shopCss';
+    st.textContent = '.shop-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 12px;padding:14px;border-radius:14px;border:1px solid rgba(127,227,255,.3);background:rgba(255,255,255,.05)}.shop-card b{font-size:20px;color:var(--cream)}.shop-card small{display:block;color:var(--cream-dim);margin-top:2px}.shop-msg{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.08);color:var(--cream)}';
+    document.head.appendChild(st);
+  }
+  const ok = bazaarConfigured(), prem = shopIsPremium();
+  const buy = (id, label) => '<button class="btn" type="button" data-buy="' + id + '"' + (ok ? '' : ' disabled') + '>' + esc(shT('Buy')) + (shopPrices[id] ? ' · ' + esc(shopPrices[id]) : '') + '</button>';
+  let h = '<h2 class="game-title">' + esc(shT('Shop')) + '</h2><p class="game-sub">' + esc(shT('Payments go through Bazaar.')) + '</p>';
+  h += '<p class="game-sub">💎 ' + esc(shT('Your gems')) + ': <b>' + gemsGet() + '</b></p>';
+  if (!ok) h += '<p class="shop-msg">' + esc(shT('Shop is not ready yet.')) + '</p>';
+  if (msg) h += '<p class="shop-msg">' + esc(shT(msg)) + '</p>';
+  h += '<h3>' + esc(shT('Buy gems')) + '</h3>';
+  BAZAAR.gems.forEach(g => { h += '<div class="shop-card"><div><b>💎 ' + g.gems + '</b><small>' + esc(shT('gems')) + '</small></div>' + buy(g.id) + '</div>'; });
+  h += '<div class="shop-card"><div><b>⭐ ' + esc(shT('Premium (1 month)')) + '</b><small>' + esc(shT(prem ? 'Premium is active.' : 'No full-screen ads while Premium is active.')) + '</small></div>' + (prem ? '' : buy(BAZAAR.premium)) + '</div>';
+  h += '<div class="btn-row"><button class="btn ghost" type="button" id="shopRestore"' + (ok ? '' : ' disabled') + '>' + esc(shT('Restore purchases')) + '</button></div>';
+  view.innerHTML = h;
+  view.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', () => {
+    const id = b.getAttribute('data-buy');
+    if (id === BAZAAR.premium) shopBuyPremium(); else { const it = BAZAAR.gems.find(g => g.id === id); if (it) shopBuyGems(it); }
+  }));
+  const rb = document.getElementById('shopRestore'); if (rb) rb.addEventListener('click', shopRestore);
+  shopLoadPrices().then(() => { if (document.getElementById('shopRestore') && !bazaarBusy && Object.keys(shopPrices).length && !view.querySelector('[data-priced]')) { view.querySelectorAll('[data-buy]').forEach(b => { const id = b.getAttribute('data-buy'); if (shopPrices[id] && b.textContent.indexOf('·') < 0) b.textContent += ' · ' + shopPrices[id]; b.setAttribute('data-priced', '1'); }); } });
+}
+setTimeout(() => { try { bazaarInit(); } catch (e) {} }, 1500);
 </script>
 <script>if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){window.addEventListener("load",function(){
 function ask(){if(document.getElementById("updBar"))return;var L=(document.documentElement.lang||"en").slice(0,2),T={en:["A new version is ready.","Reload"],fa:"\u0646\u0633\u062e\u0647\u0654 \u062c\u062f\u06cc\u062f \u0622\u0645\u0627\u062f\u0647 \u0627\u0633\u062a.|\u0628\u0627\u0631\u06af\u0630\u0627\u0631\u06cc".split("|")},t=T[L]||T.en;var d=document.createElement("div");d.id="updBar";d.setAttribute("role","status");d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#1c3a2c;color:#fff;border:1px solid #d9b765;border-radius:10px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between;font:15px system-ui,sans-serif";d.innerHTML="<span></span><button style=\"background:#d9b765;color:#10281f;border:0;border-radius:8px;padding:8px 14px;font-weight:700\"></button>";d.firstChild.textContent=t[0];d.lastChild.textContent=t[1];d.lastChild.onclick=function(){location.reload()};document.body.appendChild(d)}

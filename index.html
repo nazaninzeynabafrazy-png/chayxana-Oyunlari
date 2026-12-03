@@ -3256,10 +3256,11 @@ function bgApplyContrast() {
   st.setProperty('--bg-ring-b', bgLum(B) > 0.5 ? '#1c130b' : '#f4ecd8');
 }
 
-function phTintMatrix(rgb) {
-  const L = [0.2126, 0.7152, 0.0722], g = 1.25, o = 0.32;
-  const row = c => L.map(l => (c * g * l).toFixed(4)).join(' ') + ' 0 ' + (c * o).toFixed(4);
-  return row(rgb[0]) + ' ' + row(rgb[1]) + ' ' + row(rgb[2]) + ' 0 0 0 1 0';
+function phTintTable(rgb, lift) {
+  // gradient map: dark parts -> deep shade of the colour, middle -> the colour, bright parts -> a light tint of it
+  const c = rgb.slice(0, 3), dark = c.map(v => v * (0.10 + lift)), hi = c.map(v => v + (1 - v) * 0.62);
+  const col = i => [dark[i], c[i], hi[i]].map(v => Math.min(1, Math.max(0, v)).toFixed(3)).join(' ');
+  return [col(0), col(1), col(2)];
 }
 function phUpdateTint(p) {
   const root = document.documentElement;
@@ -3269,11 +3270,13 @@ function phUpdateTint(p) {
   if (!host) {
     host = document.createElement('div'); host.id = 'phTintDefs';
     host.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
-    host.innerHTML = '<svg width="0" height="0" aria-hidden="true"><filter id="phTintW" color-interpolation-filters="sRGB"><feColorMatrix id="phTintWM" type="matrix"/></filter><filter id="phTintB" color-interpolation-filters="sRGB"><feColorMatrix id="phTintBM" type="matrix"/></filter></svg>';
+    host.innerHTML = '<svg width="0" height="0" aria-hidden="true">' +
+      '<filter id="phTintW" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR id="phWR" type="table" tableValues="0 1"/><feFuncG id="phWG" type="table" tableValues="0 1"/><feFuncB id="phWB" type="table" tableValues="0 1"/></feComponentTransfer></filter>' +
+      '<filter id="phTintB" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="gamma" exponent="0.62"/><feFuncG type="gamma" exponent="0.62"/><feFuncB type="gamma" exponent="0.62"/></feComponentTransfer><feComponentTransfer><feFuncR id="phBR" type="table" tableValues="0 1"/><feFuncG id="phBG" type="table" tableValues="0 1"/><feFuncB id="phBB" type="table" tableValues="0 1"/></feComponentTransfer></filter></svg>';
     document.body.appendChild(host);
   }
-  document.getElementById('phTintWM').setAttribute('values', phTintMatrix(you));
-  document.getElementById('phTintBM').setAttribute('values', phTintMatrix(opp));
+  const tw = phTintTable(you, 0.04), tb = phTintTable(opp, 0.16);
+  ['R', 'G', 'B'].forEach((ch, i) => { document.getElementById('phW' + ch).setAttribute('tableValues', tw[i]); document.getElementById('phB' + ch).setAttribute('tableValues', tb[i]); });
   root.classList.add('ph-tint');
 }
 function applyPieceColor(id) {

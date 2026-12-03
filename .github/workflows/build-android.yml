@@ -2,6 +2,11 @@ name: Build Android app
 
 on:
   workflow_dispatch:
+    inputs:
+      bazaar_shop:
+        description: 'Include the Bazaar Shop (true = Bazaar build, false = Myket or other stores)'
+        type: boolean
+        default: true
 
 jobs:
   build:
@@ -62,6 +67,32 @@ jobs:
               <color name="launcher_bg">#F5EEDB</color>
           </resources>
           XML
+
+      - name: Add Bazaar payment (Poolakey)
+        if: ${{ inputs.bazaar_shop }}
+        working-directory: apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER=$(gh api repos/cafebazaar/Poolakey/releases/latest --jq .tag_name 2>/dev/null || true)
+          if [ -z "$VER" ]; then VER=$(gh api repos/cafebazaar/Poolakey/tags --jq '.[0].name'); fi
+          VER=${VER#v}
+          echo "Poolakey version: $VER"
+          test -n "$VER"
+          PKG=android/app/src/main/java/com/chayxana/oyunlari
+          mkdir -p $PKG
+          cp BazaarPayPlugin.kt MainActivity.java $PKG/
+          cd android
+          sed -i "s#classpath 'com.android.tools.build:gradle:#classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.24'\n        &#" build.gradle
+          sed -i '/^allprojects {/,/^}/ s#mavenCentral()#mavenCentral()\n        maven { url "https://jitpack.io" }#' build.gradle
+          sed -i "s#^apply plugin: 'com.android.application'#&\napply plugin: 'kotlin-android'#" app/build.gradle
+          sed -i "/^dependencies {/a\    implementation \"com.github.cafebazaar.Poolakey:poolakey:$VER\"" app/build.gradle
+          printf '\nandroid {\n    kotlinOptions { jvmTarget = "17" }\n}\n' >> app/build.gradle
+          sed -i 's#</manifest>#    <uses-permission android:name="com.farsitel.bazaar.permission.PAY_THROUGH_BAZAAR" />\n    <queries><package android:name="com.farsitel.bazaar" /></queries>\n</manifest>#' app/src/main/AndroidManifest.xml
+          echo "--- check ---"
+          grep -n "kotlin\|jitpack" build.gradle
+          grep -n "kotlin\|poolakey" app/build.gradle
+          grep -n "bazaar" app/src/main/AndroidManifest.xml
 
       - name: Add Tapsell ads (only if TAPSELL_APP_KEY is saved in GitHub)
         working-directory: apk

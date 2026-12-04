@@ -1374,8 +1374,8 @@
   .ch-tint .ch-piece.black { color: #fff; text-shadow: none; filter: url(#chTintB) drop-shadow(0 0 1.2px var(--opp-halo, #F1E9D2)); }
   .ch-tint .ch-captured-piece { color: #fff; }
   /* Chosen piece colours also tint the photo pieces */
-  .ph-tint .white img.photo, .ph-tint .ch-fig.white img { filter: url(#phTintW) drop-shadow(0 0 1.5px var(--player-halo, #000)) drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
-  .ph-tint .black img.photo, .ph-tint .ch-fig.black img { filter: url(#phTintB) drop-shadow(0 0 1.5px var(--opp-halo, #F1E9D2)) drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+  .ph-tint:not(.ps-own) .white img.photo, .ph-tint:not(.ps-own) .ch-fig.white img { filter: url(#phTintW) drop-shadow(0 0 1.5px var(--player-halo, #000)) drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+  .ph-tint:not(.ps-own) .black img.photo, .ph-tint:not(.ps-own) .ch-fig.black img { filter: url(#phTintB) drop-shadow(0 0 1.5px var(--opp-halo, #F1E9D2)) drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
   .ch-tint .ch-piece:has(img) { filter: none; }
   .ch-piece-ghost { pointer-events: none; }
   .ch-coord { position: absolute; font-family: var(--font-body); font-size: clamp(8px, 1.6vw, 11px); font-weight: 700; line-height: 1; pointer-events: none; user-select: none; opacity: 0.8; }
@@ -3154,6 +3154,7 @@ function renderPieceStylePicker() {
     b.style.cssText = 'margin-inline-end:8px;padding:6px 12px;' + (chPieceStyle === id ? 'outline:2px solid #e8c36a' : '');
     b.addEventListener('click', () => {
       chPieceStyle = id; try { localStorage.setItem('piece-style', id); } catch (e) {}
+      phOwnColors();
       renderPieceStylePicker();
       const bd = document.getElementById('chBoard') || document.getElementById('vcBoard');
       if (bd && typeof chRenderBoardScreen === 'function') { try { location.reload(); } catch (e) {} }
@@ -3262,6 +3263,8 @@ function phTintTable(rgb, lift) {
   const col = i => [dark[i], c[i], hi[i]].map(v => Math.min(1, Math.max(0, v)).toFixed(3)).join(' ');
   return [col(0), col(1), col(2)];
 }
+function phOwnColors() { try { document.documentElement.classList.toggle('ps-own', !['photo','ivory','myth'].includes(chPieceStyle)); } catch (e) {} }
+setTimeout(phOwnColors, 0);
 function phUpdateTint(p) {
   const root = document.documentElement;
   const you = chHexRGB(p && p.you && p.you.c), opp = chHexRGB(p && p.opp && p.opp.c);
@@ -3278,6 +3281,7 @@ function phUpdateTint(p) {
   const tw = phTintTable(you, 0.04), tb = phTintTable(opp, 0.16);
   ['R', 'G', 'B'].forEach((ch, i) => { document.getElementById('phW' + ch).setAttribute('tableValues', tw[i]); document.getElementById('phB' + ch).setAttribute('tableValues', tb[i]); });
   root.classList.add('ph-tint');
+  phOwnColors();
 }
 function applyPieceColor(id) {
   let p = PIECE_COLORS.find(x => x.id === id) || PIECE_COLORS[0];
@@ -13540,7 +13544,7 @@ function gcRender() {
       if (chPieceStyle !== 'silver' && typeof STD_IMG !== 'undefined' && STD_IMG[pc] && STD_IMG[pc][pk]) {
         const ivx = chAltImg(pc, pk);
         const ph = ivx ? 48 : (pk === 'K' ? 54 : 64), pw = ivx ? ph * 112 / 108 : ph * 76 / 178;
-        pcs += `<image href="${ivx || STD_IMG[pc][pk]}" x="${x - pw / 2}" y="${y + 24 - ph}" width="${pw}" height="${ph}" style="pointer-events:none"${document.documentElement.classList.contains('ph-tint') ? ' filter="url(#' + (isW ? 'phTintW' : 'phTintB') + ')"' : ''}/>`;
+        pcs += `<image href="${ivx || STD_IMG[pc][pk]}" x="${x - pw / 2}" y="${y + 24 - ph}" width="${pw}" height="${ph}" style="pointer-events:none"${(document.documentElement.classList.contains('ph-tint') && !document.documentElement.classList.contains('ps-own')) ? ' filter="url(#' + (isW ? 'phTintW' : 'phTintB') + ')"' : ''}/>`;
       } else {
               pcs += `<circle cx="${x}" cy="${y}" r="${S * 0.68}" fill="${discFill}" stroke="${discStroke}" stroke-width="1.6" style="pointer-events:none"/>`
           + `<text data-i="${i}" x="${x}" y="${y + 8}" text-anchor="middle" font-size="25" font-family="'Segoe UI Symbol','DejaVu Sans','Noto Sans Symbols 2','Noto Sans Symbols',serif" fill="${glyphFill}" style="pointer-events:none">${CH_SYMS.b[p.t]}\uFE0E</text>`;

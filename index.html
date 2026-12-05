@@ -7713,7 +7713,7 @@ function openGame(id) {
   const launchFresh = () => {
     gameStarted[id] = true;
     currentGameId = id;
-    timerGo[id] = TIMER_AUTO || !renderFn;   // info pages (scores, shop...) have no Start
+    timerGo[id] = (TIMER_AUTO && !OWN_START_GAMES.includes(id)) || !renderFn;   // games with a variant lobby wait for their own Start; info pages have no Start
     gameElapsedMs[id] = 0;
     showStageIntro(game ? game.name : '', () => {
       startTimer();
@@ -10761,6 +10761,7 @@ function ckCheckGameOver() {
   ckStats = safeGet('ck-stats', {wins: 0, losses: 0, draws: 0});
   if (playerWins) ckStats.wins++; else ckStats.losses++;
   safeSet('ck-stats', ckStats);
+  { const vk = 'ck-stats-' + ckVariantId, vs = safeGet(vk, {wins: 0, losses: 0, draws: 0}); if (playerWins) vs.wins++; else vs.losses++; safeSet(vk, vs); }   // each variant keeps its own record
   if (playerWins) awardBadges('checkers', ckStats.wins);
   ckAutosave();
   ckPlaySound('win');
@@ -16287,6 +16288,7 @@ function renderGemStats() {
   const gameRows = [];
   GAMES.filter(g => g.id !== 'gemstats' && g.id !== 'chesslessons' && g.id !== 'allscores').forEach(g => {
     if (g.id === 'jigsaw') { gameRows.push({ name: 'Jigsaw \u2014 Square tiles', n: L.earned.jigsq || 0 }); gameRows.push({ name: 'Jigsaw \u2014 Curved pieces', n: L.earned.jigcv || 0 }); }
+    else if (g.id === 'checkers') { gameRows.push({ name: 'Checkers \u2014 all variants (total)', n: gameGems(g.id) }); CK_VARIANT_ORDER.forEach(vid => { const nm = 'Checkers \u2014 ' + CK_VARIANTS[vid].label; gameRows.push({ name: nm, n: gameGems('x:' + nm) }); }); }
     else gameRows.push({ name: g.name, n: gameGems(g.id) });
   });
   ['Tamerlane Chess (Full)', 'Tamerlane Chess (Simplified)', 'Double Chess', 'Capablanca Chess', 'Gothic Chess', 'Los Alamos Chess', 'Almost Chess', 'Classic Sudoku', 'Samurai Sudoku', 'Killer Sudoku', 'Ice Sudoku'].forEach(nm => gameRows.push({ name: nm, n: gameGems('x:' + nm) }));
@@ -19934,7 +19936,8 @@ function showPodium(opts) {
 /* ---------------- ALL GAMES SCORE ---------------- */
 const SCORE_SOURCES = [
   { name: 'Blackjack', key: 'bj-stats', fields: [{k:'wins',label:'Wins'},{k:'losses',label:'Losses'},{k:'pushes',label:'Pushes'}] },
-  { name: 'Checkers', key: 'ck-stats', fields: [{k:'wins',label:'Wins'},{k:'losses',label:'Losses'}] },
+  { name: 'Checkers \u2014 all variants (total)', key: 'ck-stats', fields: [{k:'wins',label:'Wins'},{k:'losses',label:'Losses'}] },
+  ...CK_VARIANT_ORDER.map(id => ({ name: 'Checkers \u2014 ' + CK_VARIANTS[id].label, key: 'ck-stats-' + id, fields: [{k:'wins',label:'Wins'},{k:'losses',label:'Losses'}] })),
   { name: 'Court Piece', key: 'cp-stats', fields: [{k:'you',label:'Your team'},{k:'opp',label:'Opponents'}] },
   { name: 'Basra', key: 'basra-stats', fields: [{k:'you',label:'Your team'},{k:'opp',label:'Opponents'}] },
   { name: 'Baloot', key: 'baloot-stats', fields: [{k:'you',label:'Your team'},{k:'opp',label:'Opponents'}] },

@@ -2595,7 +2595,7 @@ document.addEventListener('click', (e) => {
 setInterval(gameStartBtnSync, 400);
 let timerEnabled = safeGet('timer-enabled', true);
 // One-time: switch the timer on by default for everyone (it used to start Off).
-if (!safeGet('timer-default-on-v2', false)) { timerEnabled = true; safeSet('timer-enabled', true); safeSet('timer-default-on-v2', true); }
+if (!safeGet('timer-default-on-v3', false)) { timerEnabled = true; safeSet('timer-enabled', true); safeSet('timer-default-on-v3', true); }
 let timerInterval = null;
 let timerStartMs = null;
 

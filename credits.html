@@ -39,25 +39,30 @@
 /* ADD ONE LINE PER CC BY 4.0 PICTURE HERE, for example:
    { title: 'Picture title', author: 'Creator name', source: 'https://page-of-the-picture', changes: 'Resized and cut into puzzle pieces' }
    Only add a picture after checking its own page says CC BY 4.0. */
-var CREDITS = [];
+var CREDITS = [
+ { title:'Starry Night', author:'Vincent van Gogh (1889); original from Wikimedia Commons, enhanced by Rawpixel', source:'https://www.rawpixel.com/image/537438', lic:'Public Domain / CC0', changes:'Cropped to a square and cut into puzzle pieces' },
+ { title:'Ocean Foam', author:'Photographer: see the Rawpixel page', source:'https://www.rawpixel.com/image/3286119', lic:'Free to use on Rawpixel (CC0 / Public Domain); label to be re-checked', changes:'Cropped to a square and cut into puzzle pieces' },
+ { title:'Scarlet Macaw', author:'Vintage illustration: see the Rawpixel page', source:'https://www.rawpixel.com/image/2274623', lic:'Free to use on Rawpixel (CC0 / Public Domain); label to be re-checked', changes:'Cropped to a square and cut into puzzle pieces' },
+ { title:'Eiffel Tower', author:'Photographer: see the Rawpixel page', source:'https://www.rawpixel.com/image/3285696', lic:'Free to use on Rawpixel (CC0 / Public Domain); label to be re-checked', changes:'Cropped to a square and cut into puzzle pieces' }
+];
 
 var TX = {
   en: { dir:'ltr', t:'Picture credits',
-    intro:'Some pictures in this game are used under the Creative Commons Attribution 4.0 licence (CC BY 4.0). We thank their creators.',
+    intro:'Pictures used in the Jigsaw game, with their creator, source and licence. Public Domain / CC0 pictures need no credit; we list them anyway. Pictures under CC BY 4.0 are listed with their creators, whom we thank.',
     empty:'Right now no CC BY pictures are used. Any picture added later will be listed here with its creator and source link.',
-    by:'Creator', src:'Source', ch:'Changes',
+    by:'Creator', src:'Source', ch:'Changes', lc:'Licence',
     lic:'Licence: CC BY 4.0 (creativecommons.org/licenses/by/4.0).',
     chg:'Pictures may have been resized, cropped or turned into puzzle pieces.', back:'Back to the game' },
   fa: { dir:'rtl', t:'اعتبارات تصاویر',
-    intro:'برخی تصاویر این بازی با مجوز «Creative Commons Attribution 4.0» (CC BY 4.0) استفاده شده‌اند. از سازندگان این تصاویر سپاسگزاریم.',
+    intro:'تصاویر استفاده‌شده در بازی پازل، همراه با سازنده، منبع و مجوز. تصاویر دامنهٔ عمومی / CC0 نیازی به ذکر نام ندارند، با این حال فهرست شده‌اند. تصاویر با مجوز CC BY 4.0 با نام سازنده فهرست می‌شوند و از آن‌ها سپاسگزاریم.',
     empty:'در حال حاضر تصویری با مجوز CC BY استفاده نشده است. هر تصویری که بعداً اضافه شود، همین‌جا با نام سازنده و پیوند منبع فهرست می‌شود.',
-    by:'سازنده', src:'منبع', ch:'تغییرات',
+    by:'سازنده', src:'منبع', ch:'تغییرات', lc:'مجوز',
     lic:'مجوز: CC BY 4.0 (creativecommons.org/licenses/by/4.0).',
     chg:'ممکن است اندازهٔ تصاویر تغییر کرده، برش خورده یا به تکه‌های پازل تبدیل شده باشد.', back:'بازگشت به بازی' },
   azb: { dir:'rtl', t:'تصویرلرین قایناقلاری',
-    intro:'بو اویوندا بعضی تصویرلر «Creative Commons Attribution 4.0» (CC BY 4.0) لیسنزیاسی ایله ایشلهدیلیب. بو تصویرلرین یاراداجیلارینا تشکّور ائدیریک.',
+    intro:'پازل اویونوندا ایشلهدیلن تصویرلر، یاراداجی، قایناق و لیسنزیا ایله بیرلیکده. عمومی مالکیت / CC0 تصویرلرینه آد چکمک لازیم دئییل، یئنه ده سیاهییا آلینیب. CC BY 4.0 تصویرلری یاراداجیلارینین آدی ایله گؤستریلیر و اونلارا تشکّور ائدیریک.',
     empty:'ایندی CC BY لیسنزیالی تصویر ایشلهدیلمیر. سونرا ائلاوه اولونان هر تصویر بورادا یاراداجی آدی و قایناق باغلانتیسی ایله گؤستریلهجک.',
-    by:'یاراداجی', src:'قایناق', ch:'دَییشیکلیکلر',
+    by:'یاراداجی', src:'قایناق', ch:'دَییشیکلیکلر', lc:'لیسنزیا',
     lic:'لیسنزیا: CC BY 4.0 (creativecommons.org/licenses/by/4.0).',
     chg:'تصویرلرین اؤلچوسو دَییشدیریلیب، کسیلیب و یا پازل پارچالارینا چئوریلیب بیلر.', back:'اویونا قایتیش' }
 };
@@ -71,7 +76,7 @@ function show(l){
   document.getElementById('chg').textContent=x.chg; document.getElementById('back').textContent=x.back;
   var h=''; if(!CREDITS.length) h='<p class="note">'+esc(x.empty)+'</p>';
   CREDITS.forEach(function(c){ var u=/^https?:\/\//.test(c.source||'')?c.source:'';
-    h+='<div class="card"><b>'+esc(c.title)+'</b><div>'+esc(x.by)+': '+esc(c.author)+'</div>'+
+    h+='<div class="card"><b>'+esc(c.title)+'</b><div>'+esc(x.by)+': '+esc(c.author)+'</div>'+(c.lic?'<div>'+esc(x.lc)+': '+esc(c.lic)+'</div>':'')+
        (u?'<div>'+esc(x.src)+': <a href="'+esc(u)+'" target="_blank" rel="noopener">'+esc(u)+'</a></div>':'')+
        (c.changes?'<div>'+esc(x.ch)+': '+esc(c.changes)+'</div>':'')+'</div>'; });
   document.getElementById('list').innerHTML=h;

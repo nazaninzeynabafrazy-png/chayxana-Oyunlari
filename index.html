@@ -2342,7 +2342,7 @@
         <div class="opt-item opt-toggle"><span>Advertise with us</span><a class="timer-toggle-btn" id="advLinkBtn" href="advertise.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Open</a></div>
         <div class="opt-item opt-toggle"><span>Erase my saved data</span><button class="timer-toggle-btn" id="eraseDataBtn" type="button" aria-label="Erase all saved data on this device">Erase</button></div>
         <div class="opt-item opt-toggle"><span>Coaching</span><button class="timer-toggle-btn" id="coachToggleBtn" type="button"></button></div>
-        <div class="opt-item opt-toggle"><span>Game</span><button class="timer-toggle-btn" id="pauseToggleBtn" type="button">Stop</button></div>
+        <div class="opt-item opt-toggle"><span>Game</span><button class="timer-toggle-btn" id="pauseToggleBtn" type="button">Pause</button></div>
         <div class="opt-coach" id="optCoach" hidden></div>
         <div class="opt-colors opt-prefs">
           <div class="timer-toggle-row">
@@ -2383,7 +2383,7 @@
 </div>
 <div id="pauseOverlay" class="pause-overlay">
   <div class="pause-card">
-    <div class="pause-title">Stopped</div>
+    <div class="pause-title">Paused</div>
     <div class="btn-row" style="justify-content:center;">
       <button class="btn" id="pauseResumeBtn">Resume</button>
       <button class="btn ghost" id="pauseExitBtn">Exit to table</button>
@@ -3403,7 +3403,7 @@ function togglePause() {
   } else {
     overlay.classList.remove('show');
     if (typeof musOnPause === 'function') musOnPause(false);
-    btn.textContent = 'Stop';
+    btn.textContent = 'Pause';
     btn.classList.remove('on');
     if (timerWasRunningBeforePause) startTimer();
     timerWasRunningBeforePause = false;
@@ -4161,6 +4161,8 @@ const FA = {
   "Placed": "گذاشته‌شده",
   "left": "مانده",
   "Stop": "توقف",
+  "Pause": "مکث",
+  "Paused": "مکث شد",
   "Easy": "آسان",
   "Medium": "متوسط",
   "Hard": "سخت",
@@ -5519,6 +5521,8 @@ const AZB = {
   'Placed': 'قویولموش',
   'left': 'قالان',
   'Stop': 'دایان',
+  'Pause': 'فاصیله',
+  'Paused': 'فاصیله ائدیلدی',
   'Easy': 'آسان',
   'Medium': 'اورتا',
   'Hard': 'چتین',

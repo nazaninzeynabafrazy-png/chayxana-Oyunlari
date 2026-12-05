@@ -9558,7 +9558,7 @@ function jigTrayFlip(btn) {
   document.querySelectorAll('.jig-stage').forEach(el => el.classList.toggle('side-left', side === 'left'));
 }
 function jigTrayHtml(id) {
-  const sc = (d) => "this.closest(\\'.jig-tray\\').querySelector(\\'.jig-tray-row\\').scrollBy({top:" + d + ",behavior:\\'smooth\\'})";
+  const sc = (d) => "this.closest('.jig-tray').querySelector('.jig-tray-row').scrollBy({top:" + d + ",behavior:'smooth'})";
   return '<div id="' + id + '" class="jig-tray"><div class="jig-tray-head"><div class="jig-tray-title">Spare</div>'
     + '<button type="button" class="jig-tray-arrow" aria-label="Move the spare board to the other side" title="Switch side" onclick="jigTrayFlip(this)">⇄</button>'
     + '<button type="button" class="jig-tray-arrow" aria-label="Slide up" onclick="' + sc(-160) + '">▲</button></div>'

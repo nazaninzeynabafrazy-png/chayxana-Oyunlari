@@ -2345,7 +2345,7 @@
         <div class="opt-item opt-toggle"><span>Game</span><button class="timer-toggle-btn" id="pauseToggleBtn" type="button">Pause</button></div>
         <div class="opt-coach" id="optCoach" hidden></div>
         <div class="opt-colors opt-prefs">
-          <div class="timer-toggle-row">
+          <div class="timer-toggle-row" style="display:none">
             <span class="tp-label">Timer</span>
             <button class="timer-toggle-btn" id="timerToggleBtn"></button>
           </div>
@@ -2593,7 +2593,8 @@ document.addEventListener('click', (e) => {
   if (t && t.closest) { const own = t.closest('button'); if (own && OWN_START_BTNS.includes(own.id) && currentGameId) { timerGo[currentGameId] = true; setTimeout(() => { startTimer(); gameStartBtnSync(); }, 0); } }
 });
 setInterval(gameStartBtnSync, 400);
-let timerEnabled = safeGet('timer-enabled', true);
+let timerEnabled = true;   // the timer is always on now; the Pause button below stops and resumes it
+safeSet('timer-enabled', true);
 // One-time: switch the timer on by default for everyone (it used to start Off).
 if (!safeGet('timer-default-on-v3', false)) { timerEnabled = true; safeSet('timer-enabled', true); safeSet('timer-default-on-v3', true); }
 let timerInterval = null;

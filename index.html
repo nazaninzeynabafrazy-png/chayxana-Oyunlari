@@ -1232,6 +1232,8 @@
   .ch-tray-body { display: flex; flex-wrap: wrap; align-items: center; min-height: 30px; font-size: 24px; color: #E9DCC0; }
   @keyframes chTrayOut { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
   .ch-castle:has(.ch-view3d) { width: 100%; }
+  .ch-castle > .vc-board + .ch-wall { margin-top: 6px; }
+  .ch-castle > #gcSvg + .ch-wall { margin-top: 12px; }
   .ch-castle:has(.ch-view3d) .ch-wall, .ch-castle:has(.ch-view3d) .ch-trays { display: none; }
   @media (max-width: 520px) { .ch-niche { width: 40px; height: 56px; } .ch-niche.wide { width: 64px; } .ch-niche-fig { font-size: 26px; } .ch-drawer-front { width: 54px; height: 42px; } .ch-wall { height: 84px; } }
   @media (prefers-reduced-motion: reduce) { .ch-tray { animation: none; } }
@@ -1710,6 +1712,7 @@
     border-radius: 12px;
   }
   .timer-toggle-btn.on { background: var(--brass); border-color: var(--brass); color: var(--ink); }
+  .game-start-btn { margin: 0 0 12px; min-width: 120px; }
   .game-timer {
     display: none;
     align-items: center;
@@ -2373,6 +2376,7 @@
       </div>
     </div>
   </div>
+  <button class="btn game-start-btn" id="gameStartBtn" type="button" style="display:none;">Start</button>
   <span class="game-timer" id="gameTimer">⏱ 00:00</span>
   <div id="view"></div>
   <div class="footer-note">Your scores live only in this browser, on this device.</div>
@@ -2565,6 +2569,29 @@ function renderThemePicker(activeId) {
   });
 }
 
+/* The game clock is linked to the Start button: it only runs after Start was pressed.
+   Sudoku, Checkers, Chess and Monopoly have their own Start button; every other game gets the shared one. */
+const timerGo = {};
+const OWN_START_GAMES = ['sudoku', 'checkers', 'chess', 'monopoly'];
+const OWN_START_BTNS = ['suMetaStartBtn', 'suMetaContinueBtn', 'ckStartBtn', 'chStartBtn', 'mpStartBtn'];
+function timerPressStart() {
+  if (!currentGameId) return;
+  timerGo[currentGameId] = true;
+  gameStartBtnSync();
+  startTimer();
+}
+function gameStartBtnSync() {
+  const b = document.getElementById('gameStartBtn');
+  if (!b) return;
+  const show = !!(currentGameId && typeof RENDER_FNS !== 'undefined' && RENDER_FNS[currentGameId] && !OWN_START_GAMES.includes(currentGameId) && timerEnabled && !timerGo[currentGameId] && backLink.classList.contains('show'));
+  b.style.display = show ? '' : 'none';
+}
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (t && t.id === 'gameStartBtn') { timerPressStart(); return; }
+  if (t && t.closest) { const own = t.closest('button'); if (own && OWN_START_BTNS.includes(own.id) && currentGameId) { timerGo[currentGameId] = true; setTimeout(() => { startTimer(); gameStartBtnSync(); }, 0); } }
+});
+setInterval(gameStartBtnSync, 400);
 let timerEnabled = safeGet('timer-enabled', false);
 let timerInterval = null;
 let timerStartMs = null;
@@ -2582,11 +2609,13 @@ function toggleTimerSetting() {
   renderTimerToggle();
   if (timerEnabled && backLink.classList.contains('show')) startTimer();
   else stopTimer();
+  gameStartBtnSync();
 }
 
 function startTimer() {
   stopTimer();
   if (!timerEnabled) return;
+  if (currentGameId && !timerGo[currentGameId]) return;   // the clock only runs after Start is pressed
   const already = (currentGameId && gameElapsedMs[currentGameId]) || 0;
   timerStartMs = Date.now() - already;
   const el = document.getElementById('gameTimer');
@@ -7676,6 +7705,7 @@ function openGame(id) {
   const launchFresh = () => {
     gameStarted[id] = true;
     currentGameId = id;
+    timerGo[id] = !renderFn;   // info pages (scores, shop...) have no Start
     gameElapsedMs[id] = 0;
     showStageIntro(game ? game.name : '', () => {
       startTimer();
@@ -7691,6 +7721,7 @@ function openGame(id) {
   const launchResume = () => {
     gameStarted[id] = true;
     currentGameId = id;
+    timerGo[id] = false;
     startTimer();
     renderFn(true);
     if (PROG_RESTORED[id]) { delete PROG_RESTORED[id]; if (PROG_KICK[id]) setTimeout(() => { try { PROG_KICK[id](); } catch (e) {} }, 500); }
@@ -12888,11 +12919,26 @@ function chAltImg(color, T) {
   const set = chPieceStyle === 'ivory' ? IVORY_IMG : chPieceStyle === 'myth' ? MYTH_IMG : chPieceStyle === 'pharaoh' ? PHARAOH_IMG : chPieceStyle === 'pharaohgold' ? PHARAOHGOLD_IMG : chPieceStyle === 'neon' ? NEON_IMG : chPieceStyle === 'classicgold' ? CLASSIC_IMG : chPieceStyle === 'ornate' ? ORNATE_IMG : chPieceStyle === 'olympus' ? OLYMPUS_IMG : chPieceStyle === 'ottomancourt' ? COURT_IMG : chPieceStyle === 'britcrown' ? CROWN_IMG : chPieceStyle === 'egyptgods' ? EGYPT_IMG : chPieceStyle === 'roman' ? ROMAN_IMG : chPieceStyle === 'romanempire' ? EMPIRE_IMG : chPieceStyle === 'vikingsmix' ? VMIX_IMG : null;
   return (set && set[color] && set[color][T]) || null;
 }
+function chArmyFilterId(hex) {
+  const id = 'phArmy' + String(hex).replace('#', '');
+  if (typeof document !== 'undefined' && !document.getElementById(id)) {
+    let host = document.getElementById('phArmyDefs');
+    if (!host) { host = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); host.id = 'phArmyDefs'; host.setAttribute('width', '0'); host.setAttribute('height', '0'); host.setAttribute('style', 'position:absolute;width:0;height:0'); host.setAttribute('aria-hidden', 'true'); document.body.appendChild(host); }
+    const h = String(hex).replace('#', ''), c = [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16) / 255);
+    const tv = c.map(v => [v * 0.16, v, v + (1 - v) * 0.32].map(x => Math.min(1, Math.max(0, x)).toFixed(3)).join(' '));
+    host.innerHTML += '<filter id="' + id + '" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="' + tv[0] + '"/><feFuncG type="table" tableValues="' + tv[1] + '"/><feFuncB type="table" tableValues="' + tv[2] + '"/></feComponentTransfer></filter>';
+  }
+  return id;
+}
 function chFigSvg(type, armyHex, color) {
   const t = String(type).toLowerCase(), sh = CH_FIG_SHAPES[t]; if (!sh) return '';
-  if (!armyHex && color && typeof document !== 'undefined' && (document.getElementById('chBoard') || (document.getElementById('vcBoard') && !document.querySelector('#vcBoard.tam'))) && chPieceStyle !== 'silver' && STD_IMG[color] && STD_IMG[color][t.toUpperCase()]) {
+  if (!armyHex && color && typeof document !== 'undefined' && (document.getElementById('chBoard') || document.getElementById('gcSvg') || (document.getElementById('vcBoard') && !document.querySelector('#vcBoard.tam'))) && chPieceStyle !== 'silver' && STD_IMG[color] && STD_IMG[color][t.toUpperCase()]) {
     const T = t.toUpperCase(), iv = chAltImg(color, T);
     return '<img class="photo' + (iv ? ' ivory' : '') + '" data-t="' + T + '" src="' + (iv || STD_IMG[color][T]) + '" alt="" draggable="false">';
+  }
+  if (armyHex && typeof document !== 'undefined' && document.getElementById('vcBoard') && !document.querySelector('#vcBoard.tam') && chPieceStyle !== 'silver' && STD_IMG.w && STD_IMG.w[t.toUpperCase()]) {
+    const T = t.toUpperCase(), iv = chAltImg('w', T);
+    return '<img class="photo army' + (iv ? ' ivory' : '') + '" data-t="' + T + '" src="' + (iv || STD_IMG.w[T]) + '" alt="" draggable="false" style="filter:url(#' + chArmyFilterId(armyHex) + ')">';
   }
   chFigDefs();
   if (!armyHex && CH_CLASSIC_SHAPES[t] && typeof document !== 'undefined' && document.getElementById('chBoard')) {   // Standard Chess keeps its classic silver/black pieces
@@ -13425,6 +13471,7 @@ const GC_VAL = { p: 100, n: 300, b: 300, r: 500, q: 900, k: 0 };
 let gcB = null, gcG = null, gcSel = null, gcMode = '1p', gcLevel = 2, gcBusy = false, gcOver = false;
 
 function gcNewGame(boardId) {
+  gcStopPlay(); gcView = null; gcTray = { L: false, R: false };
   gcB = GC_BOARDS[boardId].build();
   const sq = new Array(gcB.cells.length).fill(null);
   gcB.startPos.forEach(([i, c, t]) => { sq[i] = { c, t }; });
@@ -13524,7 +13571,9 @@ function gcRender() {
   const flip = gcMode === '1p' && G.human === 'b';
   const pos = (c) => { let x = 1.5 * S * c.q, y = h * (c.r + c.q / 2); return flip ? [-x, -y] : [x, y]; };
   const legal = gcOver ? [] : gcLegal(G.sq, G.turn);
-  const canAct = !gcOver && !gcBusy && (gcMode === '2p' || G.turn === G.human);
+  const viewing = gcView !== null && G.log && G.log[gcView];
+  const dsq = viewing ? G.log[gcView].s.map(x => x ? { c: x[0], t: x[1] } : null) : G.sq;
+  const canAct = !viewing && !gcOver && !gcBusy && (gcMode === '2p' || G.turn === G.human);
   const dests = new Set(gcSel !== null && canAct ? legal.filter(m => m[0] === gcSel).map(m => m[1]) : []);
   const movable = new Set(canAct ? legal.map(m => m[0]) : []);
   const kW = gcFindKing(G.sq, 'w'), kB = gcFindKing(G.sq, 'b');
@@ -13535,11 +13584,11 @@ function gcRender() {
     const [x, y] = pos(c); xs.push(x); ys.push(y);
     let fill = shades[c.shade];
     let cls = 'gc-cell';
-    if (G.last && (G.last[0] === i || G.last[1] === i)) fill = '#d9d36a';
+    if (!viewing && G.last && (G.last[0] === i || G.last[1] === i)) fill = '#d9d36a';
     if (gcSel === i) fill = '#8fd18f';
-    if (chk.has(i)) fill = '#e57373';
+    if (!viewing && chk.has(i)) fill = '#e57373';
     cellsSvg += `<polygon class="${cls}" data-i="${i}" points="${gcHexPts(x, y, S - 0.6)}" fill="${fill}" stroke="#4a3520" stroke-width="0.8"/>`;
-    const p = G.sq[i];
+    const p = dsq[i];
     if (p) {
       const isW = p.c === 'w';
       let discFill = isW ? '#fff8e6' : '#2a2a2a', discStroke = isW ? '#6b5a3a' : '#e8c36a', glyphFill = isW ? '#3a2d1a' : '#f3e3b0'; const gcRoot = getComputedStyle(document.documentElement), gcYou = gcRoot.getPropertyValue('--player-piece').trim(), gcOpp = gcRoot.getPropertyValue('--opp-piece').trim(), gcYouT = gcRoot.getPropertyValue('--player-piece-text').trim(), gcOppT = gcRoot.getPropertyValue('--opp-piece-text').trim();
@@ -13564,16 +13613,45 @@ function gcRender() {
     const who = gcMode === '2p' ? (G.turn === 'w' ? "White's move." : "Black's move.") : (G.turn === G.human ? 'Your move.' : 'Computer is thinking…');
     status = who + (inChk ? ' Check!' : '');
   }
+  const gcSt = safeGet('gc-stats-' + G.id, { wins: 0, losses: 0, draws: 0 });
   view.innerHTML = `
     <h2 class="game-title">${GC_BOARDS[G.id].label}</h2>
     <p class="game-sub" id="gcStatus">${status}</p>
+    <div class="ch-castle" style="width:100%;max-width:560px;margin:0 auto;">
     <svg id="gcSvg" viewBox="${mx} ${my} ${Mx - mx} ${My - my}" style="width:100%;max-width:560px;display:block;margin:0 auto;touch-action:manipulation">${cellsSvg}${pcs}</svg>
+    <div class="ch-wall"><div class="ch-tower l"></div><div class="ch-wall-face">
+      <button class="ch-drawer-front" id="gcDrawerBtnL" type="button" aria-expanded="false" title="Open the box: pieces White has taken"><span class="ch-handle"></span></button>
+      <div class="ch-niche"><span class="ch-niche-fig" aria-hidden="true">\u265E\uFE0E</span></div>
+      <div class="ch-niche wide"><span class="ch-niche-fig" aria-hidden="true">\u265A\uFE0E</span><span class="ch-niche-fig" aria-hidden="true">\u265B\uFE0E</span></div>
+      <div class="ch-niche"><span class="ch-niche-fig" aria-hidden="true">\u265C\uFE0E</span></div>
+      <button class="ch-drawer-front" id="gcDrawerBtnR" type="button" aria-expanded="false" title="Open the box: pieces Black has taken"><span class="ch-handle"></span></button>
+    </div><div class="ch-tower r"></div><span class="ch-foot l"></span><span class="ch-foot r"></span></div>
+    <div class="ch-trays">
+      <div class="ch-tray" id="gcTrayL" ${gcTray.L ? '' : 'hidden'}><div class="ch-tray-title">Taken by White</div><div class="ch-tray-body" id="gcDrawerL"></div></div>
+      <div class="ch-tray" id="gcTrayR" ${gcTray.R ? '' : 'hidden'}><div class="ch-tray-title">Taken by Black</div><div class="ch-tray-body" id="gcDrawerR"></div></div>
+    </div>
+    </div>
     <div class="btn-row" style="margin-top:10px;">
       <button class="btn ghost" id="gcHint">Hint</button>
       <button class="btn ghost" id="gcSettings">Change settings</button>
       <button class="btn ghost" id="gcNew">New game</button>
     </div>
+    ${gcMode === '2p' ? '' : `<div class="bj-stats" style="margin-top:20px;"><div><b>${gcSt.wins}</b>Wins</div><div><b>${gcSt.losses}</b>Losses</div><div><b>${gcSt.draws}</b>Draws</div></div>`}
+    ${gcOver ? `<div class="ch-review" id="gcGameReview"><b>Game review</b><br>${gcEsc(G.result || '')}<br>Moves played: ${(G.log || []).length}. Pieces taken by White: ${((G.cap || {w: []}).w).length}; by Black: ${((G.cap || {b: []}).b).length}.<br>Use the buttons under "Move list" to replay the game move by move.</div>` : ''}
+    <div class="ch-move-log-panel">
+      <div class="ch-move-log-title">Move list</div>
+      <div class="ch-captured-row"><div class="ch-captured-side" id="gcCapByWhite"></div><div class="ch-captured-side" id="gcCapByBlack"></div></div>
+      <div class="ch-playback-bar" id="gcPlaybackBar" style="${(G.log || []).length ? '' : 'display:none;'}">
+        <button class="ch-pb-btn" id="gcPbFirst" type="button" title="First move">\u23EE</button>
+        <button class="ch-pb-btn" id="gcPbPrev" type="button" title="Previous move">\u25C0</button>
+        <button class="ch-pb-btn" id="gcPbPlay" type="button" title="Play through the game">${gcPlaying ? '\u23F8' : '\u25B6'}</button>
+        <button class="ch-pb-btn" id="gcPbNext" type="button" title="Next move">\u25B7</button>
+        <button class="ch-pb-btn" id="gcPbLast" type="button" title="Current position">\u23ED</button>
+      </div>
+      <div class="ch-move-log" id="gcMoveLog">${gcMoveLogHtml()}</div>
+    </div>
     ${aboutBlock('<p>Glinski\'s Hexagonal Chess (1936) is played on 91 hexagons in three shades. Rooks move along the 6 edges, bishops along the 6 corner-to-corner diagonals (each bishop stays on one shade), the queen does both, the king steps one cell in any of those 12 directions, the knight makes 12 long jumps. Pawns step straight ahead and capture to the two cells ahead beside them; pawns on their start cells may advance two. A pawn that reaches the end of its file becomes a queen. No castling and no en passant in this version. Checkmate wins; stalemate is a draw.</p>')}`;
+  gcWirePanels();
   const svg = document.getElementById('gcSvg');
   svg.addEventListener('click', e => {
     const t = e.target.closest('polygon[data-i]'); if (!t) return;
@@ -13586,8 +13664,71 @@ function gcRender() {
     const m = gcAiMove(); if (m) { gcSel = m[0]; G.hint = m[1]; gcRender(); }
   };
 }
+let gcView = null, gcPlaying = false, gcPlayTimer = null, gcTray = { L: false, R: false };
+function gcEsc(t) { return String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
+function gcMoveLogHtml() {
+  const log = (gcG && gcG.log) || [];
+  if (!log.length) return '<span class="ch-move-empty">No moves yet.</span>';
+  let h = '';
+  for (let i = 0; i < log.length; i += 2) {
+    h += '<div class="ch-move-row"><span class="ch-move-num">' + (i / 2 + 1) + '.</span>';
+    for (let k = 0; k < 2; k++) {
+      const m = log[i + k];
+      h += '<span class="' + (k ? 'ch-move-b' : 'ch-move-w') + (m ? ' ch-move-click' + (gcView === i + k ? ' active' : '') : '') + '"' + (m ? ' data-gi="' + (i + k) + '"' : '') + '>' + (m ? gcEsc(m.n) : '') + '</span>';
+    }
+    h += '</div>';
+  }
+  return h;
+}
+function gcStopPlay() { gcPlaying = false; if (gcPlayTimer) { clearInterval(gcPlayTimer); gcPlayTimer = null; } }
+function gcShow(i) { gcView = i; gcSel = null; gcRender(); }
+function gcLive() { gcStopPlay(); gcView = null; gcRender(); }
+function gcStep(d) {
+  const n = (gcG.log || []).length; if (!n) return; gcStopPlay();
+  if (d === 'first') return gcShow(0);
+  if (d === 'prev') return gcView === null ? gcShow(n - 1) : (gcView > 0 ? gcShow(gcView - 1) : null);
+  if (d === 'next') return gcView === null ? null : (gcView < n - 1 ? gcShow(gcView + 1) : gcLive());
+}
+function gcTogglePlay() {
+  const n = (gcG.log || []).length;
+  if (gcPlaying) { gcStopPlay(); gcRender(); return; }
+  if (!n) return;
+  gcPlaying = true; if (gcView === null) gcView = 0; else if (gcView >= n - 1) gcView = 0;
+  gcRender();
+  gcPlayTimer = setInterval(() => {
+    if (gcView === null || gcView >= n - 1) { gcLive(); return; }
+    gcView++; gcRender();
+  }, 900);
+}
+function gcWirePanels() {
+  const G = gcG, val = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+  const fill = (row, list, pieceColor, lead) => {
+    if (!row) return; row.innerHTML = '';
+    if (!list.length) { const e = document.createElement('span'); e.className = 'ch-captured-empty'; e.textContent = '\u2014'; row.appendChild(e); return; }
+    [...list].sort((a, b) => val[b] - val[a]).forEach(t => {
+      const sym = document.createElement('span'); sym.className = 'ch-captured-piece ch-fig ' + (pieceColor === 'w' ? 'white' : 'black');
+      sym.innerHTML = chFigSvg(t, null, pieceColor); row.appendChild(sym);
+    });
+    if (lead > 0) { const b = document.createElement('span'); b.className = 'ch-captured-material'; b.textContent = '+' + lead; row.appendChild(b); }
+  };
+  const cap = G.cap || { w: [], b: [] }, sum = l => l.reduce((a, t) => a + (val[t] || 0), 0), diff = sum(cap.w) - sum(cap.b);
+  fill(document.getElementById('gcCapByWhite'), cap.w, 'b', diff > 0 ? diff : 0);
+  fill(document.getElementById('gcCapByBlack'), cap.b, 'w', diff < 0 ? -diff : 0);
+  fill(document.getElementById('gcDrawerL'), cap.w, 'b', diff > 0 ? diff : 0);
+  fill(document.getElementById('gcDrawerR'), cap.b, 'w', diff < 0 ? -diff : 0);
+  ['L', 'R'].forEach(k => {
+    const btn = document.getElementById('gcDrawerBtn' + k), tray = document.getElementById('gcTray' + k);
+    if (!btn || !tray) return;
+    btn.classList.toggle('open', gcTray[k]); btn.setAttribute('aria-expanded', gcTray[k] ? 'true' : 'false');
+    btn.addEventListener('click', () => { gcTray[k] = !gcTray[k]; tray.hidden = !gcTray[k]; btn.classList.toggle('open', gcTray[k]); btn.setAttribute('aria-expanded', gcTray[k] ? 'true' : 'false'); });
+  });
+  const on = (id, fn) => { const b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
+  on('gcPbFirst', () => gcStep('first')); on('gcPbPrev', () => gcStep('prev')); on('gcPbNext', () => gcStep('next')); on('gcPbLast', gcLive); on('gcPbPlay', gcTogglePlay);
+  const ml = document.getElementById('gcMoveLog');
+  if (ml) { ml.addEventListener('click', e => { const t = e.target.closest('[data-gi]'); if (t) { gcStopPlay(); gcShow(parseInt(t.dataset.gi, 10)); } }); ml.scrollTop = ml.scrollHeight; }
+}
 function gcClick(i) {
-  const G = gcG; if (gcOver || gcBusy) return;
+  const G = gcG; if (gcOver || gcBusy || gcView !== null) return;
   if (gcMode === '1p' && G.turn !== G.human) return;
   const legal = gcLegal(G.sq, G.turn);
   if (gcSel !== null && legal.some(m => m[0] === gcSel && m[1] === i)) { gcApply([gcSel, i]); return; }
@@ -13596,7 +13737,12 @@ function gcClick(i) {
   gcRender();
 }
 function gcApply(m) {
-  const G = gcG; const u = gcDo(G.sq, m);
+  const G = gcG; G.log = G.log || []; G.cap = G.cap || { w: [], b: [] };
+  const mv0 = G.sq[m[0]], cp0 = G.sq[m[1]];
+  const u = gcDo(G.sq, m);
+  if (cp0) G.cap[mv0.c].push(cp0.t);
+  G.log.push({ n: (mv0.t === 'p' ? '' : mv0.t.toUpperCase()) + (cp0 ? 'x' : '') + gcB.cells[m[1]].name + (u.promo ? '=Q' : ''), s: G.sq.map(q => q ? q.c + q.t : ''), c: mv0.c });
+  gcStopPlay(); gcView = null;
   G.last = m; gcSel = null; G.turn = gcOpp(G.turn);
   const legal = gcLegal(G.sq, G.turn);
   if (!legal.length) {
@@ -14090,10 +14236,10 @@ function chRenderBoardScreen(resume) {
         <div class="cclk-row" id="cclkRow" style="display:none;"></div>
         <div class="ch-status" id="chStatus">${is2p ? "White's move." : 'Your move.'}</div>
         ${is2p ? '' : '<div class="coach-box" id="chCoachNote" style="display:none;"></div>'}
-        ${is2p ? '' : '<div class="coach-box hint-box" id="chHintNote" style="display:none;"></div>'}
+        <div class="coach-box hint-box" id="chHintNote" style="display:none;"></div>
         <div class="ch-history-bar" id="chHistoryBar" style="display:none;"></div>
         <div class="btn-row" style="margin-top:0;">
-          ${is2p ? '' : '<button class="btn ghost" id="chHintBtn">Hint</button>'}
+          <button class="btn ghost" id="chHintBtn">Hint</button>
           <button class="btn ghost" id="chChangeSettings">Change settings</button>
           <button class="btn ghost" id="chNew">New game</button>
         </div>
@@ -14713,19 +14859,20 @@ function chExplainHint(f) {
 // own chEloRating-driven depth, since a hint should always be the strongest
 // advice available rather than scaling down with a weaker opponent).
 function chShowHint() {
-  if (!chState || chOver || chMode === '2p' || chState.turn !== chHumanColor) return;
-  const move = chBestMoveFor(chState, 3, chHumanColor);
+  const hc = chMode === '2p' ? chState && chState.turn : chHumanColor, oc = hc === 'w' ? 'b' : 'w';
+  if (!chState || chOver || chState.turn !== hc) return;
+  const move = chBestMoveFor(chState, 3, hc);
   if (!move) return;
   chHintMove = move;
   const piece = chState.board[move.from[0]][move.from[1]];
   const isCapture = !!move.capture || !!move.enPassant;
   const capturedSquare = chCapturedSquareFor(move, piece, isCapture);
   const capturedPiece = capturedSquare ? chState.board[capturedSquare[0]][capturedSquare[1]] : null;
-  const kingPos = chFindKing(chState.board, chAiColor());
+  const kingPos = chFindKing(chState.board, oc);
   const cloned = chCloneState(chState);
   chApplyMove(cloned, {...move});
-  const newKingPos = chFindKing(cloned.board, chAiColor());
-  const inCheck = !!(newKingPos && chIsAttacked(cloned.board, newKingPos[0], newKingPos[1], chHumanColor));
+  const newKingPos = chFindKing(cloned.board, oc);
+  const inCheck = !!(newKingPos && chIsAttacked(cloned.board, newKingPos[0], newKingPos[1], hc));
   const facts = chAiMoveFacts(move, piece, capturedPiece, inCheck);
   facts.fromSquare = chSquareName(move.from[0], move.from[1]);
   facts.toSquare = chSquareName(move.to[0], move.to[1]);
@@ -15359,6 +15506,9 @@ function vcRenderCaptured() {
   const diff = sum(vcLog.captured.w) - sum(vcLog.captured.b);
   fill(wRow, vcLog.captured.w, 'b', diff);
   fill(bRow, vcLog.captured.b, 'w', -diff);
+  const dL = document.getElementById('vcDrawerL'), dR = document.getElementById('vcDrawerR');
+  if (dL) fill(dL, vcLog.captured.w, 'b', diff);
+  if (dR) fill(dR, vcLog.captured.b, 'w', -diff);
 }
 function vcRenderMoveLog() {
   const el = document.getElementById('vcMoveLog');
@@ -15467,7 +15617,25 @@ function vcRenderBoard() {
     <p class="game-sub">${vcSubText(game)}</p>
     ${aboutBlock(vcRulesHtml(game.variant))}
     <div class="ck-wrap">
-      <div class="ch-board vc-board${game.cfg.boardKind === 'tamerlane' ? ' tam' : ''}" data-kind="${game.cfg.boardKind}" id="vcBoard" style="grid-template-columns:repeat(${game.cols + (game.citadels ? 2 : 0)},1fr); grid-template-rows:repeat(${game.rows},1fr); width:min(${(game.cols + (game.citadels ? 2 : 0)) * 60}px, 96vw, max(300px, calc((100vh - 220px) * ${((game.cols + (game.citadels ? 2 : 0)) / game.rows).toFixed(3)}))); height:auto; aspect-ratio:${game.cols + (game.citadels ? 2 : 0)} / ${game.rows}; --vc-w:${(game.cols + (game.citadels ? 2 : 0)) * 60}px; --vc-r:${((game.cols + (game.citadels ? 2 : 0)) / game.rows).toFixed(3)};"></div>
+      <div class="ch-castle" id="vcCastle">
+        <div class="ch-board vc-board${game.cfg.boardKind === 'tamerlane' ? ' tam' : ''}" data-kind="${game.cfg.boardKind}" id="vcBoard" style="grid-template-columns:repeat(${game.cols + (game.citadels ? 2 : 0)},1fr); grid-template-rows:repeat(${game.rows},1fr); width:min(${(game.cols + (game.citadels ? 2 : 0)) * 60}px, 96vw, max(300px, calc((100vh - 220px) * ${((game.cols + (game.citadels ? 2 : 0)) / game.rows).toFixed(3)}))); height:auto; aspect-ratio:${game.cols + (game.citadels ? 2 : 0)} / ${game.rows}; --vc-w:${(game.cols + (game.citadels ? 2 : 0)) * 60}px; --vc-r:${((game.cols + (game.citadels ? 2 : 0)) / game.rows).toFixed(3)};"></div>
+        <div class="ch-wall" id="vcWall">
+          <div class="ch-tower l"></div>
+          <div class="ch-wall-face">
+            <button class="ch-drawer-front" id="vcDrawerBtnL" type="button" aria-expanded="false" aria-controls="vcTrayL" title="Open the box: pieces White has taken"><span class="ch-handle"></span></button>
+            <div class="ch-niche"><span class="ch-niche-fig" aria-hidden="true">\u265E\uFE0E</span></div>
+            <div class="ch-niche wide"><span class="ch-niche-fig" aria-hidden="true">\u265A\uFE0E</span><span class="ch-niche-fig" aria-hidden="true">\u265B\uFE0E</span></div>
+            <div class="ch-niche"><span class="ch-niche-fig" aria-hidden="true">\u265C\uFE0E</span></div>
+            <button class="ch-drawer-front" id="vcDrawerBtnR" type="button" aria-expanded="false" aria-controls="vcTrayR" title="Open the box: pieces Black has taken"><span class="ch-handle"></span></button>
+          </div>
+          <div class="ch-tower r"></div>
+          <span class="ch-foot l"></span><span class="ch-foot r"></span>
+        </div>
+        <div class="ch-trays">
+          <div class="ch-tray" id="vcTrayL" hidden><div class="ch-tray-title">Taken by White</div><div class="ch-tray-body" id="vcDrawerL"></div></div>
+          <div class="ch-tray" id="vcTrayR" hidden><div class="ch-tray-title">Taken by Black</div><div class="ch-tray-body" id="vcDrawerR"></div></div>
+        </div>
+      </div>
       <div class="ch-side">
         <div class="cclk-row" id="cclkRow" style="display:none;"></div>
         <div class="ch-status" id="vcStatus"></div>
@@ -15517,6 +15685,11 @@ function vcRenderBoard() {
   document.getElementById('vcPbPlay').addEventListener('click', vcTogglePlay);
   document.getElementById('vcPbNext').addEventListener('click', vcStepNext);
   document.getElementById('vcPbLast').addEventListener('click', vcLive);
+  ['L', 'R'].forEach(k => {
+    const btn = document.getElementById('vcDrawerBtn' + k), tray = document.getElementById('vcTray' + k);
+    if (!btn || !tray) return;
+    btn.addEventListener('click', () => { const open = tray.hidden; tray.hidden = !open; btn.classList.toggle('open', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+  });
   vcDrawBoard();
   vcRenderMoveLog();
   vcRenderCaptured();

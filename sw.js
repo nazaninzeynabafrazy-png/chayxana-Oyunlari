@@ -1,5 +1,5 @@
 // Offline cache for The Parlour. Bump VERSION when you upload a new build.
-const VERSION = 'parlour-v182';
+const VERSION = 'parlour-v184';
 const FILES = ['./', 'index.html', 'three.min.js', 'manifest.webmanifest',
   'Inter-Regular.woff2', 'Inter-SemiBold.woff2', 'Fraunces-600.woff2',
   'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];

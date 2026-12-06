@@ -2475,6 +2475,7 @@ const GAMES = [
   {id:'munch', name:'Munch', status:'Fully playable', notes:'Maze muncher \u2014 eat every dot, dodge the ghosts, use power pellets to turn the tables', playable:true, category:'party'},
   {id:'darts', name:'Darts', status:'Fully playable', notes:'301 on a real dartboard \u2014 time the sweeping sights, hit doubles to finish, and beat the computer to exactly zero', playable:true, category:'recreational'},
   {id:'snakearena', name:'Snake Arena', status:'Fully playable', notes:'An io-style snake arena \u2014 eat pellets, boost, trap the computer snakes and reach length 100', playable:true, category:'party'},
+  {id:'battles', name:'Battles & Tournaments', status:'Playable vs AI', notes:'Best-of-3 battles and 8-player tournaments against AI opponents. Win gems, trophies and rank.', playable:true, category:'stats'},
   {id:'allscores', name:'All Games Score', status:'Fully playable', notes:'A live scoreboard summarizing your record across every game', playable:true, category:'stats'},
 ];
 
@@ -2520,6 +2521,7 @@ const GAME_ACCENTS = {
   chess:          '#C9A14A',
   chesslessons:   '#C9A14A',
   gemstats:       '#E6C97A',
+  battles:        '#C9694A',
   checkers:       '#D9574A',
   snakesladders:  '#4CAE7A',
   backgammon:     '#C9A14A',
@@ -5238,11 +5240,12 @@ const FA = {
   'Jigsaw': 'پازل جیگسا', '4-Player Cards': 'ورق چهار نفره', 'Court Piece': 'حکم', 'Basra': 'بازی یازده', 'Baloot': 'بلوت', 'Dominoes': 'دومینو',
   'Blackjack': 'بلک‌جک', 'Mahjong Solitaire': 'ماهجونگ تک‌نفره', 'Uno': 'اونو', 'Cross Math': 'ریاضی متقاطع',
   'Sudoku': 'سودوکو', 'Water Sort': 'مرتب‌سازی آب', 'Jenga Boom': 'جنگا بوم', 'Block Clear': 'پاک‌کردن بلوک',
-  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Snake Arena': 'میدان مار', 'All Games Score': 'امتیاز همهٔ بازی‌ها'
+  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Snake Arena': 'میدان مار', 'All Games Score': 'امتیاز همهٔ بازی‌ها', 'Battles & Tournaments': 'نبردها و مسابقات'
 };
 const FA_NOTES = {
   chess: 'شطرنج استاندارد، به‌همراه شطرنج تیمورلنگ (کامل و ساده) و شطرنج دوتایی',
   gemstats: 'موجودی جواهر، درآمد و منبع آن‌ها',
+  battles: 'نبردهای سه‌دوری و مسابقات هشت‌نفره با حریف هوش مصنوعی؛ جواهر، جام و رتبه بگیرید',
   chesslessons: 'برد، باخت و مساوی‌های شما در همهٔ قوانین شطرنج، با کتابخانهٔ آموزش در پایین',
   othello: 'ریورسی کلاسیک — مهره‌های حریف را محاصره و برگردانید، ٥ سطح رایانه، حالت دونفره، راهنما و برگشت',
   checkers: '١٦ مجموعه قانون منطقه‌ای، ١٠ سطح هوش مصنوعی، حالت دو نفره، راهنما، ٧ تم، نمای دوبعدی/سه‌بعدی، ذخیرهٔ خودکار',
@@ -6577,11 +6580,12 @@ const AZB = {
   'Jigsaw': 'جیگساو پازل', '4-Player Cards': 'دؤرد نفرلیک کاغیذ اویونو', 'Court Piece': 'حکم', 'Basra': '١١ اویونو', 'Baloot': 'بلوت', 'Dominoes': 'دومینو',
   'Blackjack': 'بلک‌جک', 'Mahjong Solitaire': 'تک نفرلیک ماهجونگ', 'Uno': 'اونو', 'Cross Math': 'ساییم تاپماجاسی',
   'Sudoku': 'سودوکو', 'Water Sort': 'سو سیرالاما', 'Jenga Boom': 'جنگا بوم', 'Block Clear': 'بلوک تمیزلمه',
-  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Snake Arena': 'ایلان آرناسی', 'All Games Score': 'بوتون اویونلارین حسابی'
+  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Snake Arena': 'ایلان آرناسی', 'All Games Score': 'بوتون اویونلارین حسابی', 'Battles & Tournaments': 'ساواشلار و تورنیرلر'
 };
 const AZB_NOTES = {
   chess: 'استاندارد شطرنج، تیمورلنگ شطرنجی (تام و ساده) و ایکی‌قات شطرنج وارییانتلاری',
   gemstats: 'جواهر موجودو، قازانجین و نه‌دن گلدیگی',
+  battles: 'سونی اینتئللکت رقیبلرله اوچ اویونلوق ساواشلار و سکّیز نفرلیک تورنیرلر؛ جواهر، قدح و رتبه قازانین',
   chesslessons: 'بوتون شطرنج قایدالاریندا اودوشلارین، اوتولمالارین و بَرابَرلیکلرین، آلتدا اؤیرنمه کتابخاناسی ایله',
   checkers: '١٦ بؤلگه قایداسی، ١٠ یئرلی هوش سویه‌سی، ایکی نفرلیک حالت، کؤمکچی، ٧ تم، ایکی‌اؤلچولو/اوچ‌اؤلچولو گؤرونوش، اؤزونه‌ساخلاما',
   snakesladders: 'زار آت، نردوانلا قالخ، ایلانلاردان قاچ و ١٠٠-ه چات',
@@ -7721,6 +7725,7 @@ function openGame(id) {
       else if (id === 'allscores') renderAllGamesScore();
       else if (id === 'chesslessons') renderChessLessons();
       else if (id === 'gemstats') renderGemStats();
+      else if (id === 'battles') renderBattles();
       else if (id === 'wallettest') renderWalletTest();
       else if (id === 'walletlive') renderWalletLive();
       else if (id === 'shop') renderShop();
@@ -24989,6 +24994,235 @@ function renderShop(msg) {
   shopLoadPrices().then(() => { if (document.getElementById('shopRestore') && !bazaarBusy && Object.keys(shopPrices).length && !view.querySelector('[data-priced]')) { view.querySelectorAll('[data-buy]').forEach(b => { const id = b.getAttribute('data-buy'); if (shopPrices[id] && b.textContent.indexOf('·') < 0) b.textContent += ' · ' + shopPrices[id]; b.setAttribute('data-priced', '1'); }); } });
 }
 setTimeout(() => { try { bazaarInit(); } catch (e) {} }, 1500);
+
+/* ================= BATTLES & TOURNAMENTS (Phase 1: you against AI opponents) =================
+   Works on top of the existing Chess (Standard) and Checkers games: it sets their options,
+   starts a fresh game, watches for the end and records the result of the series.
+   Opponents are always shown as AI bots. Later phases (real players, AI judge) replace who sits in the seat. */
+const BT = {
+  levels: {
+    easy:   { label: 'Easy',   elo: 700,  ck: 2, gems: 10, pts: 10, cup: 80 },
+    medium: { label: 'Medium', elo: 1400, ck: 5, gems: 15, pts: 15, cup: 150 },
+    hard:   { label: 'Hard',   elo: 2000, ck: 8, gems: 25, pts: 25, cup: 250 }
+  },
+  dailyCap: 300, dailyBonus: 20,
+  names: ['Rustam', 'Leyla', 'Arash', 'Nigar', 'Babak', 'Sara', 'Elchin', 'Mina', 'Kaveh', 'Aysel', 'Farhad', 'Dilara', 'Jamshid', 'Gunel'],
+  ranks: [[0, 'Bronze'], [100, 'Silver'], [300, 'Gold'], [600, 'Platinum'], [1000, 'Diamond']],
+  gameLabel: { chess: 'Chess', checkers: 'Checkers' },
+  roundName: ['Quarter-final', 'Semi-final', 'Final']
+};
+let btPhase = 'idle', btSnap = null, btUiMode = 'battle', btUiGame = 'chess', btUiLevel = 'medium', btUiVariant = 'american', btLaunchTimer = null;
+
+function btEsc(t) { return String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function btToday() { return new Date().toISOString().slice(0, 10); }
+function btState() {
+  const s = safeGet('bt-state', null) || {};
+  return Object.assign({ pts: 0, cups: 0, bw: 0, bl: 0, tp: 0, tw: 0, day: '', earned: 0, bonusDay: '', hist: [] }, s);
+}
+function btSaveState(s) { safeSet('bt-state', s); }
+function btSeries() { return safeGet('bt-series', null); }
+function btSaveSeries(s) { safeSet('bt-series', s); }
+function btRank(pts) { let r = BT.ranks[0], next = null; for (let i = 0; i < BT.ranks.length; i++) { if (pts >= BT.ranks[i][0]) { r = BT.ranks[i]; next = BT.ranks[i + 1] || null; } } return { name: r[1], from: r[0], next }; }
+function btGemsOn() { return typeof adsActive === 'function' && adsActive(); }
+function btPay(n) {                        // pays gems, respecting the daily cap; returns what was really paid
+  const s = btState(), today = btToday();
+  if (s.day !== today) { s.day = today; s.earned = 0; }
+  let pay = Math.max(0, Math.min(n, BT.dailyCap - s.earned));
+  if (!btGemsOn()) pay = 0;
+  if (pay > 0) { s.earned += pay; gemsAdd(pay, 'game:battles'); }
+  btSaveState(s); return pay;
+}
+function btPick(arr, n) { const a = arr.slice(), out = []; while (out.length < n && a.length) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]); return out; }
+
+function btNewSeries(kind, game, level, variant) {
+  const names = btPick(BT.names, 7);
+  const s = { kind, game, level, variant: variant || 'american', games: [], wins: 0, losses: 0, draws: 0, round: 0, done: false, result: null, oppNames: names };
+  if (kind === 'battle') s.opp = names[0];
+  else s.opps = [names[0], names[1 + Math.floor(Math.random() * 2)], names[3 + Math.floor(Math.random() * 4)]];
+  return s;
+}
+function btOppName(s) { return s.kind === 'battle' ? s.opp : s.opps[s.round]; }
+
+function btStatsNow(game) { return safeGet(game === 'chess' ? 'ch-stats' : 'ck-stats', { wins: 0, losses: 0 }); }
+function btLaunch() {
+  const s = btSeries(); if (!s || s.done) return;
+  const lv = BT.levels[s.level];
+  const snap = btStatsNow(s.game); btSnap = { game: s.game, wins: snap.wins || 0, losses: snap.losses || 0 };
+  btPhase = 'launching';
+  const idx = s.games.length;
+  if (s.game === 'chess') {
+    chVariant = 'standard'; safeSet('chess-variant', 'standard');
+    chMode = '1p'; safeSet('chess-mode', '1p');
+    chSideChoice = idx % 2 === 0 ? 'w' : 'b'; safeSet('chess-side', chSideChoice);
+    chEloRating = lv.elo; safeSet('chess-elo', lv.elo);
+  } else {
+    safeSet('ck-settings', Object.assign({}, CK_DEFAULT_SETTINGS, safeGet('ck-settings', {}), { variant: s.variant, level: lv.ck, mode: '1p', giveaway: false }));
+  }
+  try { delete gameStarted[s.game]; } catch (e) {}
+  openGame(s.game);
+  let tries = 0; clearInterval(btLaunchTimer);
+  btLaunchTimer = setInterval(() => {
+    tries++;
+    const b = document.getElementById(s.game === 'chess' ? 'chNewBtn' : 'ckNewBtn');
+    if (b && currentGameId === s.game) { clearInterval(btLaunchTimer); b.click(); }
+    else if (tries > 40) { clearInterval(btLaunchTimer); btPhase = 'idle'; }
+  }, 250);
+}
+
+function btBoardVisible(s) { const el = document.getElementById(s.game === 'chess' ? 'chBoard' : 'ckBoard'); return !!(el && el.offsetParent !== null && currentGameId === s.game); }
+function btPoll() {
+  const s = btSeries();
+  if (!s || s.done || !btSnap) { btRenderBar(); return; }
+  let inGame = false, over = false;
+  if (s.game === 'chess') { inGame = typeof chOver !== 'undefined' && chOver === false && chVariant === 'standard' && !!chState; over = typeof chOver !== 'undefined' && chOver === true; }
+  else { inGame = typeof ckOver !== 'undefined' && ckOver === false && !!ckBoard; over = typeof ckOver !== 'undefined' && ckOver === true; }
+  if (btPhase === 'launching' && inGame && btBoardVisible(s)) btPhase = 'playing';
+  else if (btPhase === 'playing' && over) {
+    btPhase = 'ended';
+    const now = btStatsNow(s.game);
+    const res = (now.wins || 0) > btSnap.wins ? 'win' : (now.losses || 0) > btSnap.losses ? 'loss' : 'draw';
+    btHandleResult(res);
+  }
+  btRenderBar();
+}
+
+function btHandleResult(res) {
+  const s = btSeries(); if (!s) return;
+  s.games.push(res); s.last = res;
+  if (res === 'win') s.wins++; else if (res === 'loss') s.losses++; else s.draws++;
+  const lv = BT.levels[s.level];
+  if (s.kind === 'battle') {
+    if (s.wins >= 2) btFinishBattle(s, true);
+    else if (s.losses >= 2) btFinishBattle(s, false);
+    else if (s.games.length >= 5) btFinishBattle(s, null);
+  } else {
+    if (res === 'win') { if (s.round >= 2) btFinishTour(s, 1); else { s.round++; s.roundDraws = 0; s.wins = 0; s.losses = 0; } }
+    else if (res === 'loss') btFinishTour(s, s.round === 2 ? 2 : s.round === 1 ? 3 : 5);
+    else { s.roundDraws = (s.roundDraws || 0) + 1; if (s.roundDraws >= 3) btFinishTour(s, s.round === 2 ? 2 : s.round === 1 ? 3 : 5); }
+  }
+  btSaveSeries(s);
+}
+function btFinishBattle(s, won) {
+  const lv = BT.levels[s.level];
+  let gems = 0, pts = 0, bonus = 0, firstToday = false;
+  if (won === true) {
+    pts = lv.pts;
+    gems = btPay(lv.gems);                                   // pay first: btPay saves the daily counter
+    if (btState().bonusDay !== btToday()) { firstToday = true; bonus = btPay(BT.dailyBonus); gems += bonus; }
+  }
+  const st = btState();                                      // load after paying, so the counter is kept
+  if (won === true) { st.bw++; if (firstToday) st.bonusDay = btToday(); } else if (won === false) { st.bl++; }
+  st.pts += pts;
+  st.hist = [{ t: 'battle', g: s.game, lv: s.level, r: won === true ? 'Won' : won === false ? 'Lost' : 'Tied', d: btToday(), gems }].concat(st.hist || []).slice(0, 12);
+  btSaveState(st);
+  s.done = true; s.result = { won, gems, pts, bonus };
+}
+function btFinishTour(s, place) {                 // place: 1 champion, 2 runner-up, 3 lost the semi-final, 5 lost the quarter-final
+  const lv = BT.levels[s.level];
+  const gemsFor = place === 1 ? lv.cup : place === 2 ? Math.round(lv.cup * 0.4) : place === 3 ? Math.round(lv.cup * 0.15) : 0;
+  const ptsFor = place === 1 ? lv.pts * 4 : place === 2 ? lv.pts * 2 : place === 3 ? lv.pts : Math.round(lv.pts / 2);
+  const gems = gemsFor ? btPay(gemsFor) : 0;
+  const st = btState();
+  st.pts += ptsFor; st.tp++; if (place === 1) { st.tw++; st.cups++; }
+  st.hist = [{ t: 'tour', g: s.game, lv: s.level, r: place === 1 ? 'Champion' : place === 2 ? 'Runner-up' : place === 3 ? 'Semi-final' : 'Quarter-final', d: btToday(), gems }].concat(st.hist || []).slice(0, 12);
+  btSaveState(st);
+  s.done = true; s.result = { place, gems, pts: ptsFor };
+}
+
+/* ----- floating bar shown over the game while a series is on ----- */
+function btBarEl() {
+  let el = document.getElementById('btBar');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'btBar';
+    el.style.cssText = 'position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9000;max-width:94vw;min-width:260px;padding:9px 14px;border-radius:12px;background:rgba(14,40,30,.96);border:1px solid var(--brass-light,#d9b36c);color:var(--cream,#f4ead2);font-size:13px;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.45);display:none;';
+    document.body.appendChild(el);
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.a === 'next') { btLaunch(); }
+      else if (b.dataset.a === 'hub') { btPhase = 'idle'; openGame('battles'); }
+      else if (b.dataset.a === 'hide') { btHideUntil = (btSeries() || {}).games ? btSeries().games.length : 0; el.style.display = 'none'; }
+    });
+  }
+  return el;
+}
+let btHideUntil = -1;
+function btScoreText(s) { return s.kind === 'battle' ? 'You ' + s.wins + ' – ' + s.losses + ' AI' : BT.roundName[s.round]; }
+function btRenderBar() {
+  const s = btSeries(), el = btBarEl();
+  if (!s || !btBoardVisible(s) || (btPhase === 'idle' && !s.done)) { el.style.display = 'none'; return; }
+  const btn = 'style="margin:6px 4px 0;padding:6px 14px;border-radius:8px;border:1px solid var(--brass-light,#d9b36c);background:rgba(255,255,255,.08);color:inherit;font-size:13px;"';
+  const head = '<b>' + (s.kind === 'battle' ? 'Battle' : 'Tournament') + '</b> · ' + BT.gameLabel[s.game] + ' · ' + BT.levels[s.level].label + ' · vs 🤖 AI ' + btOppName(s);
+  let html = '', key;
+  if (s.done) {
+    const r = s.result; let msg;
+    if (s.kind === 'battle') msg = r.won === true ? '🏆 Battle won!' : r.won === false ? 'Battle lost.' : 'Battle tied.';
+    else msg = r.place === 1 ? '🏆 You are the champion!' : r.place === 2 ? '🥈 Runner-up.' : 'Knocked out in the ' + (r.place === 3 ? 'semi-final' : 'quarter-final') + '.';
+    html = head + '<br>' + msg + (r.gems ? ' 💎 +' + r.gems : '') + (r.pts ? ' · +' + r.pts + ' points' : '') + '<br><button data-a="hub" ' + btn + '>Back to Battles</button><button data-a="hide" ' + btn + '>Close</button>';
+    key = 'done' + s.games.length;
+  } else if (btPhase === 'ended') {
+    const msg = s.last === 'win' ? 'You won this game.' : s.last === 'loss' ? 'You lost this game.' : 'Draw – play again.';
+    const nextTxt = s.kind === 'battle' ? 'Next game' : (s.last === 'win' ? 'Next round' : 'Replay');
+    html = head + '<br>' + btScoreText(s) + ' · ' + msg + '<br><button data-a="next" ' + btn + '>' + nextTxt + '</button><button data-a="hide" ' + btn + '>Look at the board</button>';
+    key = 'end' + s.games.length;
+  } else {
+    html = head + '<br>' + btScoreText(s) + ' · Game ' + (s.games.length + 1); key = 'play';
+  }
+  if (btHideUntil === s.games.length && (s.done || btPhase === 'ended')) { el.style.display = 'none'; return; }
+  if (el.dataset.k !== key + html.length) { el.innerHTML = html; el.dataset.k = key + html.length; }
+  el.style.display = '';
+}
+
+/* ----- the Battles & Tournaments screen ----- */
+function renderBattles() {
+  const st = btState(), rk = btRank(st.pts), s = btSeries();
+  const today = btToday(), earnedToday = st.day === today ? st.earned : 0;
+  const pct = rk.next ? Math.min(100, Math.round((st.pts - rk.from) * 100 / (rk.next[0] - rk.from))) : 100;
+  const chip = (grp, val, label, on) => '<button class="diff-btn' + (on ? ' active' : '') + '" data-g="' + grp + '" data-v="' + val + '" style="flex:1 1 auto;">' + label + '</button>';
+  const variants = CK_VARIANT_ORDER.map(id => '<option value="' + id + '"' + (id === btUiVariant ? ' selected' : '') + '>' + btEsc(CK_VARIANTS[id].label) + '</option>').join('');
+  let live = '';
+  if (s && !s.done) {
+    live = '<div class="bj-stats" style="margin:14px 0;display:block;text-align:left;padding:12px;"><b>Series in progress</b><br>' + (s.kind === 'battle' ? 'Battle' : 'Tournament') + ' · ' + BT.gameLabel[s.game] + ' · ' + BT.levels[s.level].label + ' · ' + btScoreText(s) + ' · vs 🤖 AI ' + btEsc(btOppName(s)) + '<div class="btn-row" style="margin-top:10px;"><button class="btn" id="btContinue" type="button">Continue (new game)</button><button class="btn ghost" id="btGiveUp" type="button">Give up</button></div></div>';
+  }
+  const hist = (st.hist || []).map(h => '<div style="display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;"><span>' + (h.t === 'tour' ? '🏆 Tournament' : '⚔️ Battle') + ' · ' + BT.gameLabel[h.g] + ' · ' + BT.levels[h.lv].label + '</span><span>' + h.r + (h.gems ? ' · 💎 ' + h.gems : '') + '</span></div>').join('') || '<div style="font-size:13px;opacity:.8;">No battles yet.</div>';
+  view.innerHTML = `
+    <h2 class="game-title">Battles &amp; Tournaments</h2>
+    <p class="game-sub">Play a best-of-3 battle or an 8-player tournament against AI opponents. Free to enter. Win gems, trophies and rank.</p>
+    <div style="margin:12px 0;padding:12px;border-radius:10px;background:rgba(255,255,255,.07);">
+      <div style="display:flex;justify-content:space-between;font-size:15px;"><b>🎖️ ${rk.name}</b><span>${st.pts} points</span></div>
+      <div style="height:8px;border-radius:5px;background:rgba(255,255,255,.12);margin:8px 0;"><div style="height:8px;border-radius:5px;width:${pct}%;background:var(--brass-light,#d9b36c);"></div></div>
+      <div style="font-size:12px;opacity:.85;">${rk.next ? (rk.next[0] - st.pts) + ' points to ' + rk.next[1] : 'Highest rank reached'}</div>
+    </div>
+    <div class="bj-stats" style="margin:12px 0;"><div><b>🏆 ${st.cups}</b>Trophies</div><div><b>${st.bw}-${st.bl}</b>Battles W-L</div><div><b>${st.tw}/${st.tp}</b>Tournaments won</div></div>
+    <p style="font-size:12px;opacity:.85;margin:4px 0 12px;">${btGemsOn() ? 'Gems today: 💎 ' + earnedToday + ' of ' + BT.dailyCap + '. First battle win of the day gives +' + BT.dailyBonus + '.' : 'Gems are not switched on in this version of the game.'}</p>
+    ${live}
+    <h3 class="hub-section-title" style="margin-top:10px;">New series</h3>
+    <p style="margin:8px 0 6px;font-size:13px;opacity:.85;">Mode</p><div class="ch-tier-row" style="display:flex;gap:6px;">${chip('mode', 'battle', 'Battle (best of 3)', btUiMode === 'battle')}${chip('mode', 'tour', 'Tournament (8 players)', btUiMode === 'tour')}</div>
+    <p style="margin:12px 0 6px;font-size:13px;opacity:.85;">Game</p><div class="ch-tier-row" style="display:flex;gap:6px;">${chip('game', 'chess', 'Chess', btUiGame === 'chess')}${chip('game', 'checkers', 'Checkers', btUiGame === 'checkers')}</div>
+    <div id="btVarWrap" style="display:${btUiGame === 'checkers' ? '' : 'none'};margin-top:10px;"><select id="btVariant" style="width:100%;padding:9px;border-radius:8px;background:#12332a;color:inherit;border:1px solid rgba(255,255,255,.25);">${variants}</select></div>
+    <p style="margin:12px 0 6px;font-size:13px;opacity:.85;">Level of the AI</p><div class="ch-tier-row" style="display:flex;gap:6px;">${['easy', 'medium', 'hard'].map(k => chip('level', k, BT.levels[k].label + ' · 💎' + (btUiMode === 'tour' ? BT.levels[k].cup : BT.levels[k].gems), btUiLevel === k)).join('')}</div>
+    <div class="btn-row" style="margin-top:16px;"><button class="btn" id="btStart" type="button">Start ${btUiMode === 'tour' ? 'tournament' : 'battle'}</button></div>
+    <h3 class="hub-section-title" style="margin-top:22px;">Recent</h3>
+    <div style="margin-bottom:22px;">${hist}</div>`;
+  view.querySelectorAll('.diff-btn[data-g]').forEach(b => b.addEventListener('click', () => {
+    const g = b.dataset.g, v = b.dataset.v;
+    if (g === 'mode') btUiMode = v; else if (g === 'game') btUiGame = v; else btUiLevel = v;
+    renderBattles();
+  }));
+  const vsel = document.getElementById('btVariant'); if (vsel) vsel.addEventListener('change', () => { btUiVariant = vsel.value; });
+  document.getElementById('btStart').addEventListener('click', () => {
+    const cur = btSeries();
+    if (cur && !cur.done && !confirm('A series is already in progress. Start a new one and drop it?')) return;
+    btSaveSeries(btNewSeries(btUiMode, btUiGame, btUiLevel, btUiVariant)); btHideUntil = -1; btLaunch();
+  });
+  const cont = document.getElementById('btContinue'); if (cont) cont.addEventListener('click', () => { btHideUntil = -1; btLaunch(); });
+  const gu = document.getElementById('btGiveUp'); if (gu) gu.addEventListener('click', () => {
+    if (!confirm('Give up this series? Nothing is lost except the series.')) return;
+    const x = btSeries(); if (x) { const t = btState(); if (x.kind === 'tour') t.tp++; else t.bl++; btSaveState(t); }
+    btSaveSeries(null); btPhase = 'idle'; renderBattles();
+  });
+}
+setInterval(() => { try { btPoll(); } catch (e) {} }, 500);
+
 setTimeout(() => { try { renderPieceStylePicker(); } catch (e) {} }, 0);   // draw the style buttons again once the language tables exist
 </script>
 <script>if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){window.addEventListener("load",function(){

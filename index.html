@@ -2339,7 +2339,7 @@
         <div class="opt-item opt-toggle"><span>Large text</span><button class="timer-toggle-btn" id="bigToggleBtn" type="button" aria-label="Large text"></button></div>
         <div class="opt-item opt-toggle"><span>Privacy policy</span><a class="timer-toggle-btn" id="privLinkBtn" href="privacy.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Read</a></div>
         <div class="opt-item opt-toggle" id="installRow" style="display:none;"><span>Install app</span><button class="timer-toggle-btn" id="installBtn" type="button">Install</button></div>
-        <div class="opt-item opt-toggle"><span>Credits</span><a class="timer-toggle-btn" id="creditsLinkBtn" href="credits.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Open</a></div>
+        <div class="opt-item opt-toggle" id="optCreditsRow"><span>Credits</span><a class="timer-toggle-btn" id="creditsLinkBtn" href="credits.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Open</a></div>
         <div class="opt-item opt-toggle"><span>Advertise with us</span><a class="timer-toggle-btn" id="advLinkBtn" href="advertise.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Open</a></div>
         <div class="opt-item opt-toggle"><span>Erase my saved data</span><button class="timer-toggle-btn" id="eraseDataBtn" type="button" aria-label="Erase all saved data on this device">Erase</button></div>
         <div class="opt-item opt-toggle"><span>Coaching</span><button class="timer-toggle-btn" id="coachToggleBtn" type="button"></button></div>
@@ -24661,6 +24661,12 @@ function optOpenMenu() {
   optSetItem('optNew', !!optFind(optIsNewLabel));
   optSetItem('optSettings', !!optFind(optIsSettingsLabel));
   optRenderCoach();
+  // Piece styles only make sense in Chess: show that row only while Chess is open.
+  const psp = document.getElementById('pieceStylePicker');
+  if (psp) psp.hidden = !(currentGameId === 'chess' && backLink && backLink.classList.contains('show'));
+  // Photo credits only matter in Jigsaw (its pictures): show that row only while Jigsaw is open.
+  const crr = document.getElementById('optCreditsRow');
+  if (crr) crr.hidden = !(currentGameId === 'jigsaw' && backLink && backLink.classList.contains('show'));
   menu.hidden = false;
   btn.setAttribute('aria-expanded', 'true');
   optUpdateTipDot();

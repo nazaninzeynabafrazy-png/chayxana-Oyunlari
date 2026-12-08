@@ -2338,6 +2338,7 @@
         <div class="opt-item opt-toggle"><span>Colour-blind help</span><button class="timer-toggle-btn" id="cbToggleBtn" type="button" aria-label="Colour-blind help"></button></div>
         <div class="opt-item opt-toggle"><span>Large text</span><button class="timer-toggle-btn" id="bigToggleBtn" type="button" aria-label="Large text"></button></div>
         <div class="opt-item opt-toggle"><span>Privacy policy</span><a class="timer-toggle-btn" id="privLinkBtn" href="privacy.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Read</a></div>
+        <div class="opt-item opt-toggle" id="installRow" style="display:none;"><span>Install app</span><button class="timer-toggle-btn" id="installBtn" type="button">Install</button></div>
         <div class="opt-item opt-toggle"><span>Credits</span><a class="timer-toggle-btn" id="creditsLinkBtn" href="credits.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Open</a></div>
         <div class="opt-item opt-toggle"><span>Advertise with us</span><a class="timer-toggle-btn" id="advLinkBtn" href="advertise.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Open</a></div>
         <div class="opt-item opt-toggle"><span>Erase my saved data</span><button class="timer-toggle-btn" id="eraseDataBtn" type="button" aria-label="Erase all saved data on this device">Erase</button></div>
@@ -5240,7 +5241,7 @@ const FA = {
   'Jigsaw': 'پازل جیگسا', '4-Player Cards': 'ورق چهار نفره', 'Court Piece': 'حکم', 'Basra': 'بازی یازده', 'Baloot': 'بلوت', 'Dominoes': 'دومینو',
   'Blackjack': 'بلک‌جک', 'Mahjong Solitaire': 'ماهجونگ تک‌نفره', 'Uno': 'اونو', 'Cross Math': 'ریاضی متقاطع',
   'Sudoku': 'سودوکو', 'Water Sort': 'مرتب‌سازی آب', 'Jenga Boom': 'جنگا بوم', 'Block Clear': 'پاک‌کردن بلوک',
-  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Snake Arena': 'میدان مار', 'All Games Score': 'امتیاز همهٔ بازی‌ها', 'Battles & Tournaments': 'نبردها و مسابقات'
+  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Snake Arena': 'میدان مار', 'All Games Score': 'امتیاز همهٔ بازی‌ها', 'Install app': 'نصب برنامه', 'Install': 'نصب', 'Battles & Tournaments': 'نبردها و مسابقات'
 };
 const FA_NOTES = {
   chess: 'شطرنج استاندارد، به‌همراه شطرنج تیمورلنگ (کامل و ساده) و شطرنج دوتایی',
@@ -6580,7 +6581,7 @@ const AZB = {
   'Jigsaw': 'جیگساو پازل', '4-Player Cards': 'دؤرد نفرلیک کاغیذ اویونو', 'Court Piece': 'حکم', 'Basra': '١١ اویونو', 'Baloot': 'بلوت', 'Dominoes': 'دومینو',
   'Blackjack': 'بلک‌جک', 'Mahjong Solitaire': 'تک نفرلیک ماهجونگ', 'Uno': 'اونو', 'Cross Math': 'ساییم تاپماجاسی',
   'Sudoku': 'سودوکو', 'Water Sort': 'سو سیرالاما', 'Jenga Boom': 'جنگا بوم', 'Block Clear': 'بلوک تمیزلمه',
-  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Snake Arena': 'ایلان آرناسی', 'All Games Score': 'بوتون اویونلارین حسابی', 'Battles & Tournaments': 'ساواشلار و تورنیرلر'
+  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Snake Arena': 'ایلان آرناسی', 'All Games Score': 'بوتون اویونلارین حسابی', 'Install app': 'ائپی قورماق', 'Install': 'قور', 'Battles & Tournaments': 'ساواشلار و تورنیرلر'
 };
 const AZB_NOTES = {
   chess: 'استاندارد شطرنج، تیمورلنگ شطرنجی (تام و ساده) و ایکی‌قات شطرنج وارییانتلاری',
@@ -9280,6 +9281,26 @@ const JIG_META = {
   savanna3: { sides: 4, shape: 'Rectangle', orient: 'Vertical (portrait)' },
   cottage:  { sides: 4, shape: 'Square', orient: 'Square (neither vertical nor horizontal)' },
 };
+
+// ---- Picture categories (suggested structure: 20 main categories). Only categories that contain pictures are shown. ----
+// "games" and "patterns" are two extra groups for our own generated artwork, which fits none of the 20.
+const JIG_CATS = [
+  ['animals','Animals'],['nature','Nature'],['landscapes','Landscapes'],['birds','Birds'],['flowers','Flowers & Plants'],
+  ['cities','Cities'],['architecture','Architecture'],['historical','Historical'],['art','Art'],['fantasy','Fantasy'],
+  ['mythology','Mythology'],['vehicles','Vehicles'],['transport','Transportation'],['food','Food & Drinks'],['people','People'],
+  ['sports','Sports'],['space','Space'],['underwater','Underwater'],['seasonal','Seasonal'],['holidays','Holidays & Festivals'],
+  ['games','Casino & Games'],['patterns','Patterns & Ornaments']
+];
+const JIG_CAT_OF = {
+  savanna1:'fantasy', savanna2:'birds', savanna3:'animals', cottage:'landscapes',
+  sunset:'landscapes', dunes:'landscapes', lake:'nature', mist:'nature', ocean:'nature', bondi:'nature',
+  parrot:'birds', eiffel:'cities', starry:'art', galaxy:'space', butterfly:'flowers', garden:'flowers',
+  cards:'games', dice:'games', chess:'games', roulette:'games',
+  sunburst:'patterns', wreath:'patterns', mandala:'patterns', mosaic:'patterns', tile:'patterns', rug:'patterns', compass:'patterns', flow:'patterns'
+};
+let jigCatSel = (function () { try { return safeGet('jig-cat', 'all') || 'all'; } catch (e) { return 'all'; } })();
+function jigCatCounts() { const c = {}; JIG_IMAGES.forEach(i => { const k = JIG_CAT_OF[i.id]; if (k) c[k] = (c[k] || 0) + 1; }); return c; }
+function jigCatMatch(id) { return jigCatSel === 'all' || JIG_CAT_OF[id] === jigCatSel; }
 function jigMeta(id) { return JIG_META[id] || { sides: 4, shape: 'Square', orient: 'Square (neither vertical nor horizontal)' }; }
 function jigInfoText(id) {
   const m = jigMeta(id);
@@ -9337,7 +9358,7 @@ function jigBuildPicker(row, activeId, onPick, stageKey) {
   const info = ext || document.createElement('p');
   if (!ext) info.style.cssText = 'margin:4px 0 10px;';
   const render = () => {
-    Array.from(row.querySelectorAll('.jig-grp, .jig-prog')).forEach(n => n.remove());
+    Array.from(row.querySelectorAll('.jig-grp, .jig-prog, .jig-cats')).forEach(n => n.remove());
     const total = jigStageList().length, doneN = jigStageSolved(stageKey).filter(id => jigStageList().includes(id)).length;
     const pct = total ? Math.round(doneN / total * 100) : 0;
     const prog = document.createElement('div');
@@ -9346,8 +9367,25 @@ function jigBuildPicker(row, activeId, onPick, stageKey) {
       + '<div role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + doneN + '" style="height:12px;border-radius:7px;background:rgba(255,255,255,.12);overflow:hidden;"><div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#c08a3e,#e6c97a);transition:width .5s;"></div></div>'
       + '<div style="font-size:12px;color:var(--cream-dim);margin-top:5px;">' + (doneN >= total ? 'Every picture is solved!' : 'Next picture: ' + jigStageName(jigStageList()[Math.min(doneN, total - 1)])) + '</div>';
     row.insertBefore(prog, row.firstChild);
+    Array.from(row.querySelectorAll('.jig-cats')).forEach(n => n.remove());
+    const counts = jigCatCounts();
+    if (jigCatSel !== 'all' && !counts[jigCatSel]) { jigCatSel = 'all'; }
+    const cats = document.createElement('div');
+    cats.className = 'jig-cats diff-row';
+    cats.style.cssText = 'flex-wrap:wrap;margin:8px 0 2px;';
+    const mkChip = (key, label, n) => {
+      const c = document.createElement('button');
+      c.className = 'diff-btn' + (jigCatSel === key ? ' active' : '');
+      c.style.flex = '0 0 auto'; c.style.padding = '6px 10px'; c.style.fontSize = '13px';
+      c.textContent = label + ' (' + n + ')';
+      c.addEventListener('click', () => { jigCatSel = key; try { safeSet('jig-cat', key); } catch (e) {} render(); });
+      cats.appendChild(c);
+    };
+    mkChip('all', 'All', JIG_IMAGES.length);
+    JIG_CATS.forEach(([k, label]) => { if (counts[k]) mkChip(k, label, counts[k]); });
+    row.insertBefore(cats, prog.nextSibling);
     [3, 4, 5, 6, 7, 8].forEach(sides => {
-      const list = JIG_IMAGES.filter(i => jigMeta(i.id).sides === sides).sort((a, b) => jigStageNum(a.id) - jigStageNum(b.id));
+      const list = JIG_IMAGES.filter(i => jigMeta(i.id).sides === sides && jigCatMatch(i.id)).sort((a, b) => jigStageNum(a.id) - jigStageNum(b.id));
       if (!list.length) return;
       const g = document.createElement('div');
       g.className = 'jig-grp';
@@ -24994,6 +25032,20 @@ function renderShop(msg) {
   shopLoadPrices().then(() => { if (document.getElementById('shopRestore') && !bazaarBusy && Object.keys(shopPrices).length && !view.querySelector('[data-priced]')) { view.querySelectorAll('[data-buy]').forEach(b => { const id = b.getAttribute('data-buy'); if (shopPrices[id] && b.textContent.indexOf('·') < 0) b.textContent += ' · ' + shopPrices[id]; b.setAttribute('data-priced', '1'); }); } });
 }
 setTimeout(() => { try { bazaarInit(); } catch (e) {} }, 1500);
+
+/* ----- "Install app" button: shows only where the browser offers to install the web app (the PWA). Never shows in the store app. ----- */
+let installPromptEv = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault(); installPromptEv = e;
+  const row = document.getElementById('installRow'); if (row) row.style.display = '';
+});
+window.addEventListener('appinstalled', () => { installPromptEv = null; const row = document.getElementById('installRow'); if (row) row.style.display = 'none'; });
+document.addEventListener('click', (e) => {
+  if (!e.target.closest || !e.target.closest('#installBtn') || !installPromptEv) return;
+  const ev = installPromptEv; installPromptEv = null;
+  try { ev.prompt(); } catch (x) {}
+  const row = document.getElementById('installRow'); if (row) row.style.display = 'none';
+});
 
 /* ================= BATTLES & TOURNAMENTS (Phase 1: you against AI opponents) =================
    Works on top of the existing Chess (Standard) and Checkers games: it sets their options,

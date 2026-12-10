@@ -649,6 +649,8 @@
   .sb-stage canvas { display:block; width:100%; height:auto; aspect-ratio:3/4; touch-action:none; cursor:crosshair; }
   .sb-stage canvas:focus-visible { outline:3px solid var(--brass-light, #e6c97a); outline-offset:-3px; }
   .sb-modes .diff-btn { min-height:44px; }
+  .ah-stage { max-width:400px; }
+  .ah-stage canvas { aspect-ratio:3/5; cursor:grab; }
   .dd-stage { width:100%; max-width:420px; margin:6px auto; border-radius:12px; overflow:hidden; border:2px solid var(--wood, #7a4a22); touch-action:none; }
   .dd-stage canvas { display:block; width:100%; height:auto; aspect-ratio:9/14; touch-action:none; cursor:pointer; }
   .dd-stage canvas:focus-visible { outline:3px solid var(--brass-light, #e6c97a); outline-offset:-3px; }
@@ -2476,6 +2478,7 @@ const GAMES = [
   {id:'monopoly', name:'Monopoly', status:'Playable + AI', notes:'Classic (full rules) and Quick (simplified) modes, 2–4 players vs AI', playable:true, category:'party'},
   {id:'munch', name:'Munch', status:'Fully playable', notes:'Maze muncher \u2014 eat every dot, dodge the ghosts, use power pellets to turn the tables', playable:true, category:'party'},
   {id:'darts', name:'Darts', status:'Fully playable', notes:'301 on a real dartboard \u2014 time the sweeping sights, hit doubles to finish, and beat the computer to exactly zero', playable:true, category:'recreational'},
+  {id:'airhockey', name:'Air Hockey', status:'Fully playable', notes:'Air hockey on a table \u2014 vs the computer (Easy / Medium / Hard) or 2 players on one tablet, first to 7 goals', playable:true, category:'recreational'},
   {id:'snakearena', name:'Snake Arena', status:'Fully playable', notes:'An io-style snake arena \u2014 eat pellets, boost, trap the computer snakes and reach length 100', playable:true, category:'party'},
   {id:'battles', name:'Battles & Tournaments', status:'Playable vs AI', notes:'Best-of-3 battles and 8-player tournaments against AI opponents. Win gems, trophies and rank.', playable:true, category:'stats'},
   {id:'allscores', name:'All Games Score', status:'Fully playable', notes:'A live scoreboard summarizing your record across every game', playable:true, category:'stats'},
@@ -2548,6 +2551,7 @@ const GAME_ACCENTS = {
   monopoly:       '#4CAE7A',
   munch:          '#D9B36C',
   darts:          '#D9574A',
+  airhockey:      '#3FA7D6',
   snakearena:     '#4CAE7A',
   allscores:      '#D9B36C',
 };
@@ -5243,7 +5247,7 @@ const FA = {
   'Jigsaw': 'پازل جیگسا', '4-Player Cards': 'ورق چهار نفره', 'Court Piece': 'حکم', 'Basra': 'بازی یازده', 'Baloot': 'بلوت', 'Dominoes': 'دومینو',
   'Blackjack': 'بلک‌جک', 'Mahjong Solitaire': 'ماهجونگ تک‌نفره', 'Uno': 'اونو', 'Cross Math': 'ریاضی متقاطع',
   'Sudoku': 'سودوکو', 'Water Sort': 'مرتب‌سازی آب', 'Jenga Boom': 'جنگا بوم', 'Block Clear': 'پاک‌کردن بلوک',
-  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Snake Arena': 'میدان مار', 'All Games Score': 'امتیاز همهٔ بازی‌ها', 'Install app': 'نصب برنامه', 'Install': 'نصب', 'Battles & Tournaments': 'نبردها و مسابقات'
+  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Air Hockey': 'ایرهاکی', 'Snake Arena': 'میدان مار', 'All Games Score': 'امتیاز همهٔ بازی‌ها', 'Install app': 'نصب برنامه', 'Install': 'نصب', 'Battles & Tournaments': 'نبردها و مسابقات'
 };
 const FA_NOTES = {
   chess: 'شطرنج استاندارد، به‌همراه شطرنج تیمورلنگ (کامل و ساده) و شطرنج دوتایی',
@@ -5276,6 +5280,7 @@ const FA_NOTES = {
   monopoly: 'حالت کلاسیک (قوانین کامل) و سریع (ساده)، ٢ تا ٤ بازیکن در برابر هوش مصنوعی',
   munch: 'هزارتوی نقطه‌خور — همهٔ نقطه‌ها را بخورید، از روح‌ها فرار کنید و با قرص‌های قدرت بازی را برگردانید',
   darts: '٣٠١ روی تختهٔ دارت واقعی — زمان‌بندی نشانهٔ چرخان، زدن دابل برای پایان و شکست رایانه تا رسیدن دقیق به صفر',
+  airhockey: 'ایرهاکی روی میز — در برابر رایانه (آسان / متوسط / سخت) یا ۲ نفره روی یک تبلت، اولین نفر تا ۷ گل',
   snakearena: 'میدان مار به سبک io — گلوله‌ها را بخورید، سرعت بگیرید، مارهای رایانه را به دام بیندازید و به طول ١٠٠ برسید',
   allscores: 'جدول امتیاز زنده از سابقهٔ شما در همهٔ بازی‌ها'
 };
@@ -6584,7 +6589,7 @@ const AZB = {
   'Jigsaw': 'جیگساو پازل', '4-Player Cards': 'دؤرد نفرلیک کاغیذ اویونو', 'Court Piece': 'حکم', 'Basra': '١١ اویونو', 'Baloot': 'بلوت', 'Dominoes': 'دومینو',
   'Blackjack': 'بلک‌جک', 'Mahjong Solitaire': 'تک نفرلیک ماهجونگ', 'Uno': 'اونو', 'Cross Math': 'ساییم تاپماجاسی',
   'Sudoku': 'سودوکو', 'Water Sort': 'سو سیرالاما', 'Jenga Boom': 'جنگا بوم', 'Block Clear': 'بلوک تمیزلمه',
-  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Snake Arena': 'ایلان آرناسی', 'All Games Score': 'بوتون اویونلارین حسابی', 'Install app': 'ائپی قورماق', 'Install': 'قور', 'Battles & Tournaments': 'ساواشلار و تورنیرلر'
+  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Air Hockey': 'ائیر خوکئی', 'Snake Arena': 'ایلان آرناسی', 'All Games Score': 'بوتون اویونلارین حسابی', 'Install app': 'ائپی قورماق', 'Install': 'قور', 'Battles & Tournaments': 'ساواشلار و تورنیرلر'
 };
 const AZB_NOTES = {
   chess: 'استاندارد شطرنج، تیمورلنگ شطرنجی (تام و ساده) و ایکی‌قات شطرنج وارییانتلاری',
@@ -6616,6 +6621,7 @@ const AZB_NOTES = {
   monopoly: 'کلاسیک (تام قایدا) و سریع (ساده) حالتلار، هوش مصنوعییه قارشی ٢ ایله ٤ اویونچو',
   munch: 'لابیرنت یئیجی — بوتون نؤقطه‌لری یئ، روحلاردان قاچ، گوج قرصلریله اویونو دؤندر',
   darts: 'حقیقی دارت تختاسیندا ٣٠١ — فیرلانان هدفی دوزگون زامانلاما، بیتیرمک اوچون ایکی‌قات وور و کامپیوتری دقیقاً صیفیرا چاتماقدا اوت',
+  airhockey: 'میز اوستونده ائیر خوکئی — کامپیوترا قارشی (آسان / اورتا / چتین) یا بیر تبلتده ایکی نفرلیک، ۷ قولا قدر',
   snakearena: 'io طرزی ایلان آرناسی — توپلاری یئ، سورعتلن، کامپیوتر ایلانلارینی تله‌یه سال و ١٠٠ اوزونلوغا چات',
   allscores: 'بوتون اویونلاردا رکوردونو گؤستران جانلی نتیجه تختاسی'
 };
@@ -7130,6 +7136,7 @@ const RENDER_FNS = {
   uno: renderUno,
   monopoly: renderMonopoly,
   darts: renderDarts,
+  airhockey: renderAirHockey,
   snakearena: renderSnakeArena,
 };
 
@@ -20013,6 +20020,7 @@ const SCORE_SOURCES = [
   { name: 'Billiards', key: 'bil-stats', fields: [{k:'wins',label:'Wins'},{k:'losses',label:'Losses'}] },
   { name: 'Munch', key: 'munch-stats', fields: [{k:'wins',label:'Wins'},{k:'losses',label:'Losses'}] },
   { name: 'Darts', key: 'dt-stats', fields: [{k:'wins',label:'Wins'},{k:'losses',label:'Losses'}] },
+  { name: 'Air Hockey', key: 'ah-stats', fields: [{k:'wins',label:'Wins'},{k:'losses',label:'Losses'}] },
   { name: 'Snake Arena', key: 'sn-stats', fields: [{k:'best',label:'Best length'},{k:'wins',label:'Rounds won'},{k:'kills',label:'Snakes trapped'}] },
   { name: 'Dune Drift', key: 'dd-stats', fields: [{k:'levels',label:'Levels cleared'},{k:'best',label:'Highest level'},{k:'stars',label:'Stars collected'}] },
   { name: 'Splash Beads', key: 'sb-stats', fields: [{k:'levels',label:'Levels cleared'},{k:'best',label:'Highest level'},{k:'bestTimed',label:'Best timed run'}] },
@@ -22961,6 +22969,217 @@ function sbLoop(t) {
   sbBubbles();
   sbDraw(); sbUpdateHud();
   sbRaf = requestAnimationFrame(sbLoop);
+}
+
+/* ---------------- AIR HOCKEY ---------------- */
+// A table, a puck and two mallets. Vs the computer (Easy / Medium / Hard from the menu) or 2 players on one tablet. First to 7 goals.
+const AH_W = 360, AH_H = 600, AH_GOAL = 130, AH_PR = 15, AH_MR = 28, AH_WIN = 7;
+const AH_AI = [{ sp: 480, err: 60, defY: 70 }, { sp: 850, err: 26, defY: 85 }, { sp: 1400, err: 8, defY: 95 }];
+const AH_TX = {
+  fa: { 'Air Hockey':'ایرهاکی', 'Slide the mallet and knock the puck into the other goal. First to 7 wins.':'با دسته، توپک را به دروازهٔ حریف بزنید. اولین نفر با ۷ گل برنده است.', 'Play the computer or a friend.':'در برابر رایانه یا با یک دوست بازی کنید.', 'Vs computer':'برابر رایانه', '2 players':'۲ نفره', 'New match':'مسابقهٔ تازه', 'Sound: On':'صدا: روشن', 'Sound: Off':'صدا: خاموش', 'Goal!':'گل!', 'You win!':'شما بردید!', 'Computer wins!':'رایانه برد!', 'Top player wins!':'بازیکن بالا برد!', 'Bottom player wins!':'بازیکن پایین برد!', 'You':'شما', 'Computer':'رایانه', 'Top':'بالا', 'Bottom':'پایین', 'First to 7':'اولین نفر تا ۷', 'Drag your finger on your half of the table to move the mallet.':'انگشتتان را روی نیمهٔ خودتان بکشید تا دسته حرکت کند.', 'In 2-player mode each player uses one half of the tablet at the same time.':'در حالت ۲ نفره هر بازیکن همزمان از یک نیمهٔ تبلت استفاده می‌کند.', 'The puck bounces off the side walls. A shot into the goal gap scores a point.':'توپک از دیوارهای کناری برمی‌گردد. زدن توپک به دهانهٔ دروازه یک امتیاز دارد.', 'The computer level follows the Easy / Medium / Hard setting in the menu.':'سطح رایانه از تنظیم آسان / متوسط / سخت در منو پیروی می‌کند.', 'Hit the puck at an angle so it bounces off the wall.':'توپک را زاویه‌دار بزنید تا از دیوار برگردد.', 'Stay near your goal, then step out to hit.':'نزدیک دروازهٔ خودتان بمانید و فقط برای زدن جلو بیایید.', 'Do not chase every puck. Wait, then strike.':'دنبال هر توپک نروید. صبر کنید و بعد بزنید.', 'Drag to move your mallet.':'برای حرکت دادن دسته بکشید.' },
+  azb: { 'Air Hockey':'ائیر خوکئی', 'Slide the mallet and knock the puck into the other goal. First to 7 wins.':'دستگی سورون و پاکی رقیبین قاپیسینا وورون. ۷ قول وورتان قازانیر.', 'Play the computer or a friend.':'کامپیوترا قارشی یا دوستونوزلا اویناییین.', 'Vs computer':'کامپیوترا قارشی', '2 players':'ایکی نفرلیک', 'New match':'تزه اویون', 'Sound: On':'سس: آچیق', 'Sound: Off':'سس: باغلی', 'Goal!':'قول!', 'You win!':'سیز قازاندینیز!', 'Computer wins!':'کامپیوتر قازاندی!', 'Top player wins!':'اوست اویونچو قازاندی!', 'Bottom player wins!':'آشاغی اویونچو قازاندی!', 'You':'سیز', 'Computer':'کامپیوتر', 'Top':'اوست', 'Bottom':'آشاغی', 'First to 7':'۷ قولا قدر', 'Drag your finger on your half of the table to move the mallet.':'بارماغینیزی ماسانین اؤز یارینیزدا سورویون، دستگ حرکت ائدسین.', 'In 2-player mode each player uses one half of the tablet at the same time.':'ایکی نفرلیک حالدا هر اویونچو تبلتین بیر یاریسیندان بیر آردا ایستیفاده ائدیر.', 'The puck bounces off the side walls. A shot into the goal gap scores a point.':'پاک یان دیوارلاردان قایتیر. قاپینین آغزینا وورماق بیر حساب گتیریر.', 'The computer level follows the Easy / Medium / Hard setting in the menu.':'کامپیوترین سویه‌سی منیودا کی آسان / اورتا / چتین تنظیمینه گؤره‌دیر.', 'Hit the puck at an angle so it bounces off the wall.':'پاکی بوجاقلا وورون کی دیواردان قایتسین.', 'Stay near your goal, then step out to hit.':'قاپینیزین یاخینلیغیندا قالین، یالنیز ووروشماق اوچون ایره‌لی چیخین.', 'Do not chase every puck. Wait, then strike.':'هر پاکین آرخاسیجا قاچمایین. گؤزلهیین، سونرا وورون.', 'Drag to move your mallet.':'دستگی حرکت ائتدیرمک اوچون سورون.' }
+};
+function ahT(s) { const d = AH_TX[APP_LANG]; return (d && d[s]) || s; }
+let ah = null, ahRaf = 0, ahLastT = 0, ahStats = null, ahCanvas = null, ahCtx = null;
+let ahMode = safeGet('ah-mode', 'ai') === '2p' ? '2p' : 'ai';
+const AHS = { ctx: null, on: safeGet('ah-sound', true) !== false };
+const ahClamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function ahBeep(f, d, type, v) {
+  if (!AHS.on) return;
+  try {
+    if (!AHS.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; AHS.ctx = new AC(); }
+    const c = AHS.ctx; if (c.state === 'suspended') c.resume();
+    const o = c.createOscillator(), g = c.createGain(), t0 = c.currentTime;
+    o.type = type || 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(v || 0.12, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + d + 0.02);
+  } catch (e) {}
+}
+function ahNew() {
+  ah = { mode: ahMode, score: [0, 0], over: false, msg: '', wait: 0, ptr: {}, aiT: 0, aiErr: 0, aiSp: 1000, lastHit: 0,
+    puck: { x: AH_W / 2, y: AH_H / 2, vx: 0, vy: 0 },
+    mal: [{ x: AH_W / 2, y: 70, tx: AH_W / 2, ty: 70, vx: 0, vy: 0 }, { x: AH_W / 2, y: AH_H - 70, tx: AH_W / 2, ty: AH_H - 70, vx: 0, vy: 0 }] };
+  ahReset(1); ah.wait = 0.8;
+}
+function ahReset(side) {
+  const p = ah.puck; p.x = AH_W / 2; p.y = side === 1 ? AH_H * 0.72 : AH_H * 0.28; p.vx = 0; p.vy = 0;
+  ah.mal[0].x = ah.mal[0].tx = AH_W / 2; ah.mal[0].y = ah.mal[0].ty = 70; ah.mal[0].vx = ah.mal[0].vy = 0;
+  ah.mal[1].x = ah.mal[1].tx = AH_W / 2; ah.mal[1].y = ah.mal[1].ty = AH_H - 70; ah.mal[1].vx = ah.mal[1].vy = 0;
+  ah.wait = 0.6;
+}
+function ahLevel() { return gameLevel === 'easy' ? 0 : gameLevel === 'hard' ? 2 : 1; }
+function ahAi(dt) {
+  if (ah.mode !== 'ai') return;
+  const P = AH_AI[ahLevel()]; ah.aiSp = P.sp;
+  ah.aiT -= dt; if (ah.aiT <= 0) { ah.aiErr = (Math.random() - 0.5) * 2 * P.err; ah.aiT = 0.4; }
+  const m = ah.mal[0], p = ah.puck; let tx, ty;
+  if (p.y < AH_H / 2 - 8 && ah.wait <= 0) {
+    if (m.y < p.y - 6) {
+      let dx = AH_W / 2 + ah.aiErr * 1.5 - p.x, dy = AH_H - p.y; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+      const off = AH_PR + AH_MR - 4; tx = p.x - dx * off; ty = p.y - dy * off;
+    } else {
+      const side = m.x < p.x ? -1 : 1; tx = p.x + side * (AH_PR + AH_MR + 8); ty = Math.max(AH_MR, p.y - (AH_PR + AH_MR) - 12);
+    }
+  } else {
+    let px = p.x;
+    if (p.vy < -40) {
+      const t = (p.y - P.defY) / (-p.vy); px = p.x + p.vx * t;
+      const span = AH_W - 2 * AH_PR, q = (((px - AH_PR) % (2 * span)) + 2 * span) % (2 * span); px = AH_PR + (q > span ? 2 * span - q : q);
+    }
+    tx = px + ah.aiErr; ty = P.defY;
+  }
+  m.tx = ahClamp(tx, AH_MR, AH_W - AH_MR); m.ty = ahClamp(ty, AH_MR, AH_H / 2 - AH_MR);
+}
+function ahMoveMallets(h) {
+  for (let i = 0; i < 2; i++) {
+    const m = ah.mal[i], sp = (i === 0 && ah.mode === 'ai') ? ah.aiSp : 2600;
+    const tx = ahClamp(m.tx, AH_MR, AH_W - AH_MR), ty = i === 0 ? ahClamp(m.ty, AH_MR, AH_H / 2 - AH_MR) : ahClamp(m.ty, AH_H / 2 + AH_MR, AH_H - AH_MR);
+    const dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy), step = Math.min(d, sp * h);
+    const nx = d > 0 ? m.x + dx / d * step : m.x, ny = d > 0 ? m.y + dy / d * step : m.y;
+    m.vx = (nx - m.x) / h; m.vy = (ny - m.y) / h; m.x = nx; m.y = ny;
+  }
+}
+function ahPuck(h) {
+  const p = ah.puck, k = h * 60;
+  p.x += p.vx * h; p.y += p.vy * h;
+  const f = Math.pow(0.9985, k); p.vx *= f; p.vy *= f;
+  const sp = Math.hypot(p.vx, p.vy); if (sp > 1500) { p.vx *= 1500 / sp; p.vy *= 1500 / sp; }
+  if (p.x < AH_PR) { p.x = AH_PR; if (p.vx < 0) { p.vx = -p.vx * 0.94; ahBeep(240, 0.05, 'triangle', 0.05); } }
+  else if (p.x > AH_W - AH_PR) { p.x = AH_W - AH_PR; if (p.vx > 0) { p.vx = -p.vx * 0.94; ahBeep(240, 0.05, 'triangle', 0.05); } }
+  const inGoal = Math.abs(p.x - AH_W / 2) < AH_GOAL / 2;
+  if (p.y < AH_PR && !inGoal) { p.y = AH_PR; if (p.vy < 0) { p.vy = -p.vy * 0.94; ahBeep(240, 0.05, 'triangle', 0.05); } }
+  if (p.y > AH_H - AH_PR && !inGoal) { p.y = AH_H - AH_PR; if (p.vy > 0) { p.vy = -p.vy * 0.94; ahBeep(240, 0.05, 'triangle', 0.05); } }
+  if (p.y < -AH_PR) { ahGoal(1); return; }
+  if (p.y > AH_H + AH_PR) { ahGoal(0); return; }
+  for (let i = 0; i < 2; i++) {
+    const m = ah.mal[i], dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy), min = AH_PR + AH_MR;
+    if (d < min && d > 0) {
+      const nx = dx / d, ny = dy / d; p.x = m.x + nx * min; p.y = m.y + ny * min;
+      const rvn = (p.vx - m.vx) * nx + (p.vy - m.vy) * ny;
+      if (rvn < 0) {
+        p.vx -= 1.9 * rvn * nx; p.vy -= 1.9 * rvn * ny;
+        const now = performance.now(); if (now - ah.lastHit > 70) { ah.lastHit = now; ahBeep(420 + Math.min(300, -rvn * 0.3), 0.06, 'square', 0.06); }
+      }
+    }
+  }
+}
+function ahGoal(scorer) {
+  ah.score[scorer]++;
+  ahBeep(660, 0.25, 'sawtooth', 0.09);
+  if (ah.score[scorer] >= AH_WIN) { ahFinish(scorer); return; }
+  ahReset(1 - scorer); ah.wait = 1.3; ah.msg = 'Goal!';
+}
+function ahFinish(winner) {
+  ah.over = true; ah.puck.vx = ah.puck.vy = 0;
+  if (ah.mode === 'ai') {
+    if (winner === 1) { ah.msg = 'You win!'; ahStats.wins++; try { awardBadges('airhockey', ahStats.wins); } catch (e) {} } else { ah.msg = 'Computer wins!'; ahStats.losses++; }
+    safeSet('ah-stats', ahStats);
+    const w = document.getElementById('ahWins'), l = document.getElementById('ahLosses'); if (w) w.textContent = ahStats.wins; if (l) l.textContent = ahStats.losses;
+  } else ah.msg = winner === 1 ? 'Bottom player wins!' : 'Top player wins!';
+  ahBeep(winner === 1 ? 880 : 330, 0.5, 'triangle', 0.1);
+}
+function ahStep(dt) {
+  if (!ah) return;
+  if (ah.over) { ahMoveMallets(dt); return; }
+  if (ah.wait > 0) { ah.wait -= dt; ahAi(dt); ahMoveMallets(dt); if (ah.wait <= 0) ah.msg = ''; return; }
+  ahAi(dt);
+  const n = 4, h = dt / n;
+  for (let s = 0; s < n; s++) { ahMoveMallets(h); ahPuck(h); if (ah.wait > 0 || ah.over) break; }
+}
+function ahDraw() {
+  const c = ahCtx; if (!c || !ah) return;
+  const W = AH_W, H = AH_H;
+  const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1d5a78'); g.addColorStop(0.5, '#256f8f'); g.addColorStop(1, '#1d5a78');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 3;
+  c.beginPath(); c.moveTo(0, H / 2); c.lineTo(W, H / 2); c.stroke();
+  c.beginPath(); c.arc(W / 2, H / 2, 50, 0, Math.PI * 2); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.arc(W / 2, H / 2, 5, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(W / 2, 0, AH_GOAL / 2 + 24, 0, Math.PI); c.stroke();
+  c.beginPath(); c.arc(W / 2, H, AH_GOAL / 2 + 24, Math.PI, Math.PI * 2); c.stroke();
+  c.fillStyle = '#0b2433';
+  c.fillRect(W / 2 - AH_GOAL / 2, 0, AH_GOAL, 10); c.fillRect(W / 2 - AH_GOAL / 2, H - 10, AH_GOAL, 10);
+  c.strokeStyle = '#e6c97a'; c.lineWidth = 6;
+  c.strokeRect(1.5, 1.5, W - 3, H - 3);
+  c.fillStyle = '#256f8f';
+  c.fillRect(W / 2 - AH_GOAL / 2, 0, AH_GOAL, 7); c.fillRect(W / 2 - AH_GOAL / 2, H - 7, AH_GOAL, 7);
+  c.fillStyle = '#0b2433'; c.fillRect(W / 2 - AH_GOAL / 2, 0, AH_GOAL, 8); c.fillRect(W / 2 - AH_GOAL / 2, H - 8, AH_GOAL, 8);
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 64px sans-serif'; c.fillStyle = 'rgba(255,255,255,.22)';
+  c.save(); c.translate(W - 40, H / 2 - 45); c.rotate(Math.PI); c.fillText(String(ah.score[0]), 0, 0); c.restore();
+  c.fillText(String(ah.score[1]), W - 40, H / 2 + 45);
+  const mallet = (m, col, dark) => {
+    c.beginPath(); c.arc(m.x + 2, m.y + 4, AH_MR, 0, Math.PI * 2); c.fillStyle = 'rgba(0,0,0,.28)'; c.fill();
+    const gr = c.createRadialGradient(m.x - 8, m.y - 8, 4, m.x, m.y, AH_MR); gr.addColorStop(0, col); gr.addColorStop(1, dark);
+    c.beginPath(); c.arc(m.x, m.y, AH_MR, 0, Math.PI * 2); c.fillStyle = gr; c.fill();
+    c.lineWidth = 3; c.strokeStyle = 'rgba(0,0,0,.35)'; c.stroke();
+    c.beginPath(); c.arc(m.x, m.y, AH_MR * 0.45, 0, Math.PI * 2); c.fillStyle = 'rgba(255,255,255,.3)'; c.fill();
+  };
+  mallet(ah.mal[0], '#e8604c', '#8e2a1e'); mallet(ah.mal[1], '#f0c24a', '#9a7414');
+  const p = ah.puck;
+  c.beginPath(); c.arc(p.x + 2, p.y + 3, AH_PR, 0, Math.PI * 2); c.fillStyle = 'rgba(0,0,0,.3)'; c.fill();
+  c.beginPath(); c.arc(p.x, p.y, AH_PR, 0, Math.PI * 2); c.fillStyle = '#16191d'; c.fill();
+  c.lineWidth = 3; c.strokeStyle = '#d8dde2'; c.stroke();
+  if (ah.msg) {
+    c.font = '700 40px sans-serif'; c.fillStyle = 'rgba(0,0,0,.45)'; const tw = Math.min(W - 20, c.measureText(ahT(ah.msg)).width + 40);
+    c.fillRect(W / 2 - tw / 2, H / 2 - 30, tw, 60); c.fillStyle = '#fff6d2'; c.fillText(ahT(ah.msg), W / 2, H / 2 + 2);
+  }
+}
+function ahUpdateHud() {
+  const el = document.getElementById('ahInfo'); if (!el || !ah) return;
+  const a = ah.mode === 'ai' ? ahT('Computer') : ahT('Top'), b = ah.mode === 'ai' ? ahT('You') : ahT('Bottom');
+  el.textContent = a + ' ' + ah.score[0] + ' – ' + ah.score[1] + ' ' + b + '  ·  ' + ahT('First to 7');
+}
+function ahLoop(t) {
+  if (!document.getElementById('ahCanvas')) { ahRaf = 0; return; }
+  const dt = ahLastT ? Math.min(0.05, (t - ahLastT) / 1000) : 0.016; ahLastT = t;
+  const po = document.getElementById('pauseOverlay'), paused = !!(po && po.classList && po.classList.contains('show'));
+  if (!paused && !document.hidden) ahStep(dt);
+  ahDraw(); ahUpdateHud();
+  ahRaf = requestAnimationFrame(ahLoop);
+}
+function renderAirHockey(resume) {
+  if (ahRaf) { cancelAnimationFrame(ahRaf); ahRaf = 0; }
+  ahStats = Object.assign({ wins: 0, losses: 0 }, safeGet('ah-stats', {}) || {});
+  if (!resume || !ah || ah.mode !== ahMode) ahNew(); else { ah.ptr = {}; }
+  startTimer();
+  view.innerHTML = `
+    <h2 class="game-title">${adsEsc(ahT('Air Hockey'))}</h2>
+    <p class="game-sub">${adsEsc(ahT('Slide the mallet and knock the puck into the other goal. First to 7 wins.'))}</p>
+    ${aboutBlock(`
+      <p>${adsEsc(ahT('Play the computer or a friend.'))}</p>
+      <ul>
+        <li>${adsEsc(ahT('Drag your finger on your half of the table to move the mallet.'))}</li>
+        <li>${adsEsc(ahT('The puck bounces off the side walls. A shot into the goal gap scores a point.'))}</li>
+        <li>${adsEsc(ahT('In 2-player mode each player uses one half of the tablet at the same time.'))}</li>
+        <li>${adsEsc(ahT('The computer level follows the Easy / Medium / Hard setting in the menu.'))}</li>
+      </ul>`)}
+    ${coachBlock([ahT('Hit the puck at an angle so it bounces off the wall.'), ahT('Stay near your goal, then step out to hit.'), ahT('Do not chase every puck. Wait, then strike.')])}
+    <div class="diff-row sb-modes" id="ahModes" role="group">${['ai', '2p'].map(m => `<button type="button" class="diff-btn${m === ahMode ? ' active' : ''}" data-mode="${m}">${adsEsc(ahT(m === 'ai' ? 'Vs computer' : '2 players'))}</button>`).join('')}</div>
+    <div class="sb-hud"><span id="ahInfo"></span></div>
+    <div class="sb-stage ah-stage"><canvas id="ahCanvas" tabindex="0" role="img" aria-label="${adsEsc(ahT('Drag to move your mallet.'))}"></canvas></div>
+    <div class="btn-row" style="justify-content:center;"><button class="btn ghost" id="ahNew" type="button">${adsEsc(ahT('New match'))}</button><button class="btn ghost" id="ahSound" type="button">${adsEsc(ahT(AHS.on ? 'Sound: On' : 'Sound: Off'))}</button></div>
+    <div class="bj-stats" style="margin-top:14px;"><div><b id="ahWins">${ahStats.wins}</b>Wins</div><div><b id="ahLosses">${ahStats.losses}</b>Losses</div></div>
+    ${badgeStickersHTML('airhockey')}
+  `;
+  ahCanvas = document.getElementById('ahCanvas');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  ahCanvas.width = AH_W * dpr; ahCanvas.height = AH_H * dpr; ahCtx = ahCanvas.getContext('2d'); ahCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const toGame = (e) => { const r = ahCanvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * AH_W / r.width, y: (e.clientY - r.top) * AH_H / r.height }; };
+  const sideOf = (g) => ah.mode === 'ai' ? 1 : (g.y > AH_H / 2 ? 1 : 0);
+  const aim = (side, g) => { const m = ah.mal[side]; m.tx = g.x; m.ty = g.y; };
+  ahCanvas.addEventListener('pointerdown', (e) => { try { ahCanvas.setPointerCapture(e.pointerId); } catch (err) {} const g = toGame(e), s = sideOf(g); ah.ptr[e.pointerId] = s; aim(s, g); ahBeep(1, 0.01, 'sine', 0.0001); e.preventDefault(); });
+  ahCanvas.addEventListener('pointermove', (e) => { const g = toGame(e); if (ah.ptr[e.pointerId] !== undefined) aim(ah.ptr[e.pointerId], g); else if (e.pointerType === 'mouse' && ah.mode === 'ai') aim(1, g); });
+  const up = (e) => { delete ah.ptr[e.pointerId]; };
+  ahCanvas.addEventListener('pointerup', up); ahCanvas.addEventListener('pointercancel', up);
+  ahCanvas.addEventListener('keydown', (e) => {
+    const m = ah.mal[1], st = 26;
+    if (e.key === 'ArrowLeft') m.tx = m.x - st; else if (e.key === 'ArrowRight') m.tx = m.x + st; else if (e.key === 'ArrowUp') m.ty = m.y - st; else if (e.key === 'ArrowDown') m.ty = m.y + st; else return;
+    e.preventDefault();
+  });
+  document.getElementById('ahModes').querySelectorAll('.diff-btn').forEach(b => b.addEventListener('click', () => { ahMode = b.dataset.mode; safeSet('ah-mode', ahMode); ahNew(); renderAirHockey(false); }));
+  document.getElementById('ahNew').addEventListener('click', () => { ahNew(); });
+  document.getElementById('ahSound').addEventListener('click', (e) => { AHS.on = !AHS.on; safeSet('ah-sound', AHS.on); e.currentTarget.textContent = ahT(AHS.on ? 'Sound: On' : 'Sound: Off'); });
+  ahLastT = 0; ahRaf = requestAnimationFrame(ahLoop);
 }
 
 /* ---------------- DUNE DRIFT ---------------- */

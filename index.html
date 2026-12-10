@@ -2324,7 +2324,7 @@
   <div class="topbar">
     <h1 id="homeLink">Çayxana Oyunları</h1>
     <div style="display:flex; flex-direction:column; align-items:flex-end; gap:10px;">
-      <div class="tagline">A table of twenty-nine games, all dealt out and ready to play.</div>
+      <div class="tagline">A table of thirty games, all dealt out and ready to play.</div>
     </div>
   </div>
   <div class="game-bar">
@@ -2479,6 +2479,7 @@ const GAMES = [
   {id:'munch', name:'Munch', status:'Fully playable', notes:'Maze muncher \u2014 eat every dot, dodge the ghosts, use power pellets to turn the tables', playable:true, category:'party'},
   {id:'darts', name:'Darts', status:'Fully playable', notes:'301 on a real dartboard \u2014 time the sweeping sights, hit doubles to finish, and beat the computer to exactly zero', playable:true, category:'recreational'},
   {id:'airhockey', name:'Air Hockey', status:'Fully playable', notes:'Air hockey on a table \u2014 vs the computer (Easy / Medium / Hard) or 2 players on one tablet, first to 7 goals', playable:true, category:'recreational'},
+  {id:'labyrinth', name:'Labyrinth', status:'Fully playable', notes:'A random maze \u2014 drag a token to the exit, or tilt the tablet to roll a ball past holes. Easy / Medium / Hard sizes, best times', playable:true, category:'logic'},
   {id:'snakearena', name:'Snake Arena', status:'Fully playable', notes:'An io-style snake arena \u2014 eat pellets, boost, trap the computer snakes and reach length 100', playable:true, category:'party'},
   {id:'battles', name:'Battles & Tournaments', status:'Playable vs AI', notes:'Best-of-3 battles and 8-player tournaments against AI opponents. Win gems, trophies and rank.', playable:true, category:'stats'},
   {id:'allscores', name:'All Games Score', status:'Fully playable', notes:'A live scoreboard summarizing your record across every game', playable:true, category:'stats'},
@@ -2552,6 +2553,7 @@ const GAME_ACCENTS = {
   munch:          '#D9B36C',
   darts:          '#D9574A',
   airhockey:      '#3FA7D6',
+  labyrinth:      '#8B6B3E',
   snakearena:     '#4CAE7A',
   allscores:      '#D9B36C',
 };
@@ -3928,7 +3930,7 @@ const FA = {
   'British':'بریتانیایی',
   'Piece style':'سبک مهره‌ها','Photo':'عکس','Ivory & Ebony':'عاج و آبنوس','Greek Myth':'اسطورهٔ یونان','Pharaoh Low-poly':'فرعون (لوپلی)','Pharaoh Gold':'فرعون طلایی','Vikings':'وایکینگ‌ها',
   // hub
-  'A table of twenty-nine games, all dealt out and ready to play.': 'میزی با بیست‌ونه بازی، چیده و آمادهٔ بازی.',
+  'A table of thirty games, all dealt out and ready to play.': 'میزی با سی بازی، چیده و آمادهٔ بازی.',
   'Search games...': 'جستجوی بازی‌ها...',
   'Your scores live only in this browser, on this device.': 'امتیازهای شما فقط در همین مرورگر و روی همین دستگاه ذخیره می‌شوند.',
   '← Back to the table': '→ بازگشت به میز',
@@ -5247,7 +5249,7 @@ const FA = {
   'Jigsaw': 'پازل جیگسا', '4-Player Cards': 'ورق چهار نفره', 'Court Piece': 'حکم', 'Basra': 'بازی یازده', 'Baloot': 'بلوت', 'Dominoes': 'دومینو',
   'Blackjack': 'بلک‌جک', 'Mahjong Solitaire': 'ماهجونگ تک‌نفره', 'Uno': 'اونو', 'Cross Math': 'ریاضی متقاطع',
   'Sudoku': 'سودوکو', 'Water Sort': 'مرتب‌سازی آب', 'Jenga Boom': 'جنگا بوم', 'Block Clear': 'پاک‌کردن بلوک',
-  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Air Hockey': 'ایرهاکی', 'Snake Arena': 'میدان مار', 'All Games Score': 'امتیاز همهٔ بازی‌ها', 'Install app': 'نصب برنامه', 'Install': 'نصب', 'Battles & Tournaments': 'نبردها و مسابقات'
+  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Air Hockey': 'ایرهاکی', 'Labyrinth': 'هزارتو', 'Snake Arena': 'میدان مار', 'All Games Score': 'امتیاز همهٔ بازی‌ها', 'Install app': 'نصب برنامه', 'Install': 'نصب', 'Battles & Tournaments': 'نبردها و مسابقات'
 };
 const FA_NOTES = {
   chess: 'شطرنج استاندارد، به‌همراه شطرنج تیمورلنگ (کامل و ساده) و شطرنج دوتایی',
@@ -5281,6 +5283,7 @@ const FA_NOTES = {
   munch: 'هزارتوی نقطه‌خور — همهٔ نقطه‌ها را بخورید، از روح‌ها فرار کنید و با قرص‌های قدرت بازی را برگردانید',
   darts: '٣٠١ روی تختهٔ دارت واقعی — زمان‌بندی نشانهٔ چرخان، زدن دابل برای پایان و شکست رایانه تا رسیدن دقیق به صفر',
   airhockey: 'ایرهاکی روی میز — در برابر رایانه (آسان / متوسط / سخت) یا ۲ نفره روی یک تبلت، اولین نفر تا ۷ گل',
+  labyrinth: 'لابیرنت — هزارتوی تصادفی؛ مهره را به خروجی برسانید یا تبلت را کج کنید تا توپ بغلتد، با چاله‌ها و بهترین زمان — مهره‌نی چیخیشا چاتدیرین یا تبلتی اَیین کی توپ یوواریلانسین، چوخورلار و ان یاخشی زامانلا',
   snakearena: 'میدان مار به سبک io — گلوله‌ها را بخورید، سرعت بگیرید، مارهای رایانه را به دام بیندازید و به طول ١٠٠ برسید',
   allscores: 'جدول امتیاز زنده از سابقهٔ شما در همهٔ بازی‌ها'
 };
@@ -6570,7 +6573,7 @@ const AZB = {
   'Dealer': 'پایلایان',
   'Bo': 'بو',
   'Cy': 'سی',
-  'A table of twenty-nine games, all dealt out and ready to play.': 'یئگیرمی‌دوققوز اویونلا دولو بیر ماسا، حاضیر و اوینامایا آماده.',
+  'A table of thirty games, all dealt out and ready to play.': 'اوتوز اویونلا دولو بیر ماسا، حاضیر و اوینامایا آماده.',
   'Search games...': 'اویونلاری آختار...',
   'Your scores live only in this browser, on this device.': 'نتیجه‌لریز یالنیز بو بروزرده و بو دستگاهدا ساخلانیر.',
   '← Back to the table': '→ ماسایا قاییت',
@@ -6589,7 +6592,7 @@ const AZB = {
   'Jigsaw': 'جیگساو پازل', '4-Player Cards': 'دؤرد نفرلیک کاغیذ اویونو', 'Court Piece': 'حکم', 'Basra': '١١ اویونو', 'Baloot': 'بلوت', 'Dominoes': 'دومینو',
   'Blackjack': 'بلک‌جک', 'Mahjong Solitaire': 'تک نفرلیک ماهجونگ', 'Uno': 'اونو', 'Cross Math': 'ساییم تاپماجاسی',
   'Sudoku': 'سودوکو', 'Water Sort': 'سو سیرالاما', 'Jenga Boom': 'جنگا بوم', 'Block Clear': 'بلوک تمیزلمه',
-  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Air Hockey': 'ائیر خوکئی', 'Snake Arena': 'ایلان آرناسی', 'All Games Score': 'بوتون اویونلارین حسابی', 'Install app': 'ائپی قورماق', 'Install': 'قور', 'Battles & Tournaments': 'ساواشلار و تورنیرلر'
+  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Air Hockey': 'ائیر خوکئی', 'Labyrinth': 'لابیرنت', 'Snake Arena': 'ایلان آرناسی', 'All Games Score': 'بوتون اویونلارین حسابی', 'Install app': 'ائپی قورماق', 'Install': 'قور', 'Battles & Tournaments': 'ساواشلار و تورنیرلر'
 };
 const AZB_NOTES = {
   chess: 'استاندارد شطرنج، تیمورلنگ شطرنجی (تام و ساده) و ایکی‌قات شطرنج وارییانتلاری',
@@ -6622,6 +6625,7 @@ const AZB_NOTES = {
   munch: 'لابیرنت یئیجی — بوتون نؤقطه‌لری یئ، روحلاردان قاچ، گوج قرصلریله اویونو دؤندر',
   darts: 'حقیقی دارت تختاسیندا ٣٠١ — فیرلانان هدفی دوزگون زامانلاما، بیتیرمک اوچون ایکی‌قات وور و کامپیوتری دقیقاً صیفیرا چاتماقدا اوت',
   airhockey: 'میز اوستونده ائیر خوکئی — کامپیوترا قارشی (آسان / اورتا / چتین) یا بیر تبلتده ایکی نفرلیک، ۷ قولا قدر',
+  labyrinth: 'تصادفی هزارتو — مهره‌نی چیخیشا چاتدیرین یا تبلتی اَیین کی توپ یوواریلانسین، چوخورلار و ان یاخشی زامانلا تصادفی؛ مهره را به خروجی برسانید یا تبلت را کج کنید تا توپ بغلتد، با چاله‌ها و بهترین زمان',
   snakearena: 'io طرزی ایلان آرناسی — توپلاری یئ، سورعتلن، کامپیوتر ایلانلارینی تله‌یه سال و ١٠٠ اوزونلوغا چات',
   allscores: 'بوتون اویونلاردا رکوردونو گؤستران جانلی نتیجه تختاسی'
 };
@@ -7137,6 +7141,7 @@ const RENDER_FNS = {
   monopoly: renderMonopoly,
   darts: renderDarts,
   airhockey: renderAirHockey,
+  labyrinth: renderLabyrinth,
   snakearena: renderSnakeArena,
 };
 
@@ -20024,6 +20029,7 @@ const SCORE_SOURCES = [
   { name: 'Munch', key: 'munch-stats', fields: [{k:'wins',label:'Wins'},{k:'losses',label:'Losses'}] },
   { name: 'Darts', key: 'dt-stats', fields: [{k:'wins',label:'Wins'},{k:'losses',label:'Losses'}] },
   { name: 'Air Hockey', key: 'ah-stats', fields: [{k:'wins',label:'Wins'},{k:'losses',label:'Losses'}] },
+  { name: 'Labyrinth', key: 'lb-stats', fields: [{k:'wins',label:'Solved'}] },
   { name: 'Snake Arena', key: 'sn-stats', fields: [{k:'best',label:'Best length'},{k:'wins',label:'Rounds won'},{k:'kills',label:'Snakes trapped'}] },
   { name: 'Dune Drift', key: 'dd-stats', fields: [{k:'levels',label:'Levels cleared'},{k:'best',label:'Highest level'},{k:'stars',label:'Stars collected'}] },
   { name: 'Splash Beads', key: 'sb-stats', fields: [{k:'levels',label:'Levels cleared'},{k:'best',label:'Highest level'},{k:'bestTimed',label:'Best timed run'}] },
@@ -23183,6 +23189,198 @@ function renderAirHockey(resume) {
   document.getElementById('ahNew').addEventListener('click', () => { ahNew(); });
   document.getElementById('ahSound').addEventListener('click', (e) => { AHS.on = !AHS.on; safeSet('ah-sound', AHS.on); e.currentTarget.textContent = ahT(AHS.on ? 'Sound: On' : 'Sound: Off'); });
   ahLastT = 0; ahRaf = requestAnimationFrame(ahLoop);
+}
+
+/* ---------------- LABYRINTH ---------------- */
+// A random maze. Classic: drag a token from the start to the exit. Tilt: roll a ball by tilting the tablet (drag to push if there is no sensor).
+const LB_W = 360;
+const LB_SIZES = [{ c: 9, r: 13 }, { c: 13, r: 19 }, { c: 17, r: 25 }];
+const LB_HOLES = [0, 3, 6];
+const LB_TX = {
+  fa: { 'Labyrinth':'هزارتو', 'Guide the token from the green start to the golden exit.':'مهره را از شروع سبز به خروجی طلایی برسانید.', 'Classic maze':'هزارتوی کلاسیک', 'Tilt ball':'توپ شیب‌دار', 'New maze':'هزارتوی تازه', 'Hint (+10 s)':'راهنما (۱۰+ ثانیه)', 'Recalibrate':'تنظیم دوبارهٔ شیب', 'Time':'زمان', 'Best':'بهترین', 'Solved!':'حل شد!', 'Mazes solved':'هزارتوی حل‌شده', 'Drag your finger on the board. The token follows your finger and cannot pass through walls.':'انگشتتان را روی صفحه بکشید. مهره دنبال انگشت می‌آید و از دیوارها رد نمی‌شود.', 'In tilt mode, tilt the tablet to roll the ball. Without a tilt sensor, drag on the board to push the ball.':'در حالت شیب، تبلت را کج کنید تا توپ بغلتد. اگر حسگر شیب نیست، روی صفحه بکشید تا توپ هل داده شود.', 'Holes send the ball back to the start with a 5 second penalty.':'چاله‌ها توپ را به شروع برمی‌گردانند و ۵ ثانیه جریمه دارند.', 'The size follows the Easy / Medium / Hard setting in the menu.':'اندازهٔ هزارتو از تنظیم آسان / متوسط / سخت در منو پیروی می‌کند.', 'Dead ends are often near the sides.':'بن‌بست‌ها بیشتر کنار صفحه‌اند.', 'If you get lost, follow one wall with your finger.':'اگر گم شدید، یک دیوار را با انگشت دنبال کنید.', 'Go slowly near holes.':'نزدیک چاله‌ها آهسته بروید.', 'Fell in a hole! +5 s':'توی چاله افتاد! ۵+ ثانیه', 'Drag to move.':'برای حرکت بکشید.' },
+  azb: { 'Labyrinth':'لابیرنت', 'Guide the token from the green start to the golden exit.':'مهره‌نی یاشیل باشلانغیجدان قیزیل چیخیشا چاتدیرین.', 'Classic maze':'کلاسیک لابیرنت', 'Tilt ball':'اَیری توپ', 'New maze':'تزه لابیرنت', 'Hint (+10 s)':'ایپوجو (+۱۰ ثانیه)', 'Recalibrate':'یئنیدن اوْیارلا', 'Time':'زامان', 'Best':'ان یاخشی', 'Solved!':'حل اولدو!', 'Mazes solved':'حل اولان لابیرنتلر', 'Drag your finger on the board. The token follows your finger and cannot pass through walls.':'بارماغینیزی تاختادا سورون. مهره بارماغینیزین آردینجا گلیر، دیوارلاردان کئچمیر.', 'In tilt mode, tilt the tablet to roll the ball. Without a tilt sensor, drag on the board to push the ball.':'اَیری حالدا تبلتی اَیین کی توپ یوواریلانسین. سنسور یوخدورسا تاختادا سوروب توپو ایتلهیین.', 'Holes send the ball back to the start with a 5 second penalty.':'چوخورلار توپو باشلانغیجا قایتارار و ۵ ثانیه جزا وئرر.', 'The size follows the Easy / Medium / Hard setting in the menu.':'لابیرنتین اؤلچوسو منیودا کی آسان / اورتا / چتین تنظیمینه گؤره‌دیر.', 'Dead ends are often near the sides.':'چیخمازلار چوخ زامان کنارلاردا اولور.', 'If you get lost, follow one wall with your finger.':'ایتسه‌نیز، بیر دیواری بارماقلا ایزلیین.', 'Go slowly near holes.':'چوخورلارین یاخینلیغیندا یاواش گئدین.', 'Fell in a hole! +5 s':'چوخورا دوشدو! +۵ ثانیه', 'Drag to move.':'حرکت اوچون سورون.' }
+};
+function lbT(s) { const d = LB_TX[APP_LANG]; return (d && d[s]) || s; }
+let lb = null, lbRaf = 0, lbLastT = 0, lbStats = null, lbCanvas = null, lbCtx = null;
+let lbMode = safeGet('lb-mode', 'classic') === 'tilt' ? 'tilt' : 'classic';
+const lbTilt = { b: 0, g: 0, seen: false, needCal: true, offB: 0, offG: 0 };
+function lbLevel() { return gameLevel === 'easy' ? 0 : gameLevel === 'hard' ? 2 : 1; }
+function lbGen(c, r) {
+  const w = new Array(c * r).fill(15), seen = new Array(c * r).fill(false), st = [0]; seen[0] = true;
+  while (st.length) {
+    const i = st[st.length - 1], x = i % c, y = (i / c) | 0, nb = [];
+    if (y > 0 && !seen[i - c]) nb.push([i - c, 1, 4]);
+    if (x < c - 1 && !seen[i + 1]) nb.push([i + 1, 2, 8]);
+    if (y < r - 1 && !seen[i + c]) nb.push([i + c, 4, 1]);
+    if (x > 0 && !seen[i - 1]) nb.push([i - 1, 8, 2]);
+    if (!nb.length) { st.pop(); continue; }
+    const [j, a, b] = nb[Math.floor(Math.random() * nb.length)]; w[i] &= ~a; w[j] &= ~b; seen[j] = true; st.push(j);
+  }
+  return w;
+}
+function lbSolve(w, c, r) {
+  const prev = new Array(c * r).fill(-1), q = [0]; prev[0] = 0;
+  while (q.length) {
+    const i = q.shift(), x = i % c, y = (i / c) | 0, nb = [];
+    if (!(w[i] & 1) && y > 0) nb.push(i - c); if (!(w[i] & 2) && x < c - 1) nb.push(i + 1); if (!(w[i] & 4) && y < r - 1) nb.push(i + c); if (!(w[i] & 8) && x > 0) nb.push(i - 1);
+    for (const j of nb) if (prev[j] < 0) { prev[j] = i; q.push(j); }
+  }
+  const path = []; let k = c * r - 1; while (k !== 0) { path.push(k); k = prev[k]; } path.push(0); return path.reverse();
+}
+function lbNew() {
+  const L = lbLevel(), { c, r } = LB_SIZES[L], cell = LB_W / c, H = cell * r, w = lbGen(c, r), path = lbSolve(w, c, r), segs = [];
+  for (let i = 0; i < c * r; i++) {
+    const x = i % c, y = (i / c) | 0, x0 = x * cell, y0 = y * cell;
+    if (w[i] & 1) segs.push([x0, y0, x0 + cell, y0]); if (w[i] & 8) segs.push([x0, y0, x0, y0 + cell]);
+    if (y === r - 1 && (w[i] & 4)) segs.push([x0, y0 + cell, x0 + cell, y0 + cell]); if (x === c - 1 && (w[i] & 2)) segs.push([x0 + cell, y0, x0 + cell, y0 + cell]);
+  }
+  const onPath = new Set(path), holes = [];
+  if (lbMode === 'tilt') {
+    const free = []; for (let i = 1; i < c * r - 1; i++) if (!onPath.has(i)) free.push(i);
+    for (let n = 0; n < LB_HOLES[L] && free.length; n++) { const k = Math.floor(Math.random() * free.length), i = free.splice(k, 1)[0]; holes.push({ x: (i % c + 0.5) * cell, y: (((i / c) | 0) + 0.5) * cell }); }
+  }
+  const rr = cell * (lbMode === 'tilt' ? 0.3 : 0.28);
+  lb = { c, r, cell, H, w, segs, path, holes, wt: Math.max(3, cell * 0.12), rr, x: cell / 2, y: cell / 2, vx: 0, vy: 0, t: 0, pen: 0, started: false, done: false, hint: 0, msg: '', msgT: 0, tx: 0, ty: 0, drag: false, keys: {}, mode: lbMode, level: L };
+  lbTilt.needCal = true;
+}
+function lbPush() {
+  const b = lb, R = b.rr + b.wt / 2; let hit = null;
+  for (let it = 0; it < 2; it++) for (const s of b.segs) {
+    const ax = s[0], ay = s[1], dx = s[2] - ax, dy = s[3] - ay, len2 = dx * dx + dy * dy;
+    let t = ((b.x - ax) * dx + (b.y - ay) * dy) / len2; t = Math.max(0, Math.min(1, t));
+    const px = ax + t * dx, py = ay + t * dy; let nx = b.x - px, ny = b.y - py; const d = Math.hypot(nx, ny);
+    if (d < R) { if (d < 1e-6) { nx = -dy; ny = dx; const l = Math.hypot(nx, ny); nx /= l; ny /= l; } else { nx /= d; ny /= d; } b.x = px + nx * R; b.y = py + ny * R; hit = [nx, ny]; }
+  }
+  b.x = Math.max(b.rr, Math.min(LB_W - b.rr, b.x)); b.y = Math.max(b.rr, Math.min(b.H - b.rr, b.y));
+  return hit;
+}
+function lbStep(dt) {
+  const b = lb; if (!b) return;
+  if (b.msgT > 0) { b.msgT -= dt; if (b.msgT <= 0) b.msg = ''; }
+  if (b.hint > 0) b.hint -= dt;
+  if (b.done) return;
+  let moved = false;
+  if (b.mode === 'classic') {
+    let dx = 0, dy = 0, sp = b.cell * 11;
+    if (b.drag) { dx = b.tx - b.x; dy = b.ty - b.y; const d = Math.hypot(dx, dy); if (d > 2) { const st = Math.min(d, sp * dt); dx = dx / d * st; dy = dy / d * st; } else { dx = dy = 0; } }
+    else { const k = b.keys; const kx = (k.ArrowRight ? 1 : 0) - (k.ArrowLeft ? 1 : 0), ky = (k.ArrowDown ? 1 : 0) - (k.ArrowUp ? 1 : 0); if (kx || ky) { const l = Math.hypot(kx, ky); dx = kx / l * sp * dt; dy = ky / l * sp * dt; } }
+    const len = Math.hypot(dx, dy);
+    if (len > 0) { moved = true; const n = Math.ceil(len / (b.rr * 0.5)); for (let i = 0; i < n; i++) { b.x += dx / n; b.y += dy / n; lbPush(); } }
+  } else {
+    let ax = 0, ay = 0;
+    if (lbTilt.seen) {
+      let g = lbTilt.g - lbTilt.offG, be = lbTilt.b - lbTilt.offB; const ang = (screen.orientation && screen.orientation.angle) || 0, rx = ang === 90 ? be : ang === 270 ? -be : ang === 180 ? -g : g, ry = ang === 90 ? -g : ang === 270 ? g : ang === 180 ? -be : be;
+      ax = Math.max(-1.3, Math.min(1.3, rx / 22)) * b.cell * 36; ay = Math.max(-1.3, Math.min(1.3, ry / 22)) * b.cell * 36;
+    }
+    if (b.drag) { const dx = b.tx - b.x, dy = b.ty - b.y, d = Math.hypot(dx, dy) || 1, f = Math.min(1, d / (b.cell * 2)); ax += dx / d * f * b.cell * 36; ay += dy / d * f * b.cell * 36; }
+    b.vx += ax * dt; b.vy += ay * dt; const fr = Math.pow(0.985, dt * 60); b.vx *= fr; b.vy *= fr;
+    const vmax = b.cell * 16, sp = Math.hypot(b.vx, b.vy); if (sp > vmax) { b.vx *= vmax / sp; b.vy *= vmax / sp; }
+    const len = sp * dt; if (len > 0) { moved = true; const n = Math.max(1, Math.ceil(len / (b.rr * 0.5))); for (let i = 0; i < n; i++) { b.x += b.vx * dt / n; b.y += b.vy * dt / n; const h = lbPush(); if (h) { const vn = b.vx * h[0] + b.vy * h[1]; if (vn < 0) { b.vx -= 1.25 * vn * h[0]; b.vy -= 1.25 * vn * h[1]; } } } }
+    for (const h of b.holes) if (Math.hypot(h.x - b.x, h.y - b.y) < b.cell * 0.3) { b.x = b.cell / 2; b.y = b.cell / 2; b.vx = b.vy = 0; b.pen += 5; b.msg = 'Fell in a hole! +5 s'; b.msgT = 1.6; }
+    if (Math.abs(ax) + Math.abs(ay) > b.cell * 4) moved = true;
+  }
+  if (moved && !b.started) b.started = true;
+  if (b.started) b.t += dt;
+  if (Math.hypot(b.x - (b.c - 0.5) * b.cell, b.y - (b.r - 0.5) * b.cell) < b.cell * 0.38) lbFinish();
+}
+function lbFinish() {
+  const b = lb; b.done = true; b.vx = b.vy = 0; b.msg = 'Solved!'; b.msgT = 0;
+  const total = b.t + b.pen, key = b.mode + b.level, best = Object.assign({}, safeGet('lb-best', {}) || {});
+  if (!best[key] || total < best[key]) { best[key] = Math.round(total * 10) / 10; safeSet('lb-best', best); }
+  lbStats.wins++; safeSet('lb-stats', lbStats); try { awardBadges('labyrinth', lbStats.wins); } catch (e) {}
+  const w = document.getElementById('lbWins'); if (w) w.textContent = lbStats.wins;
+}
+function lbDraw() {
+  const c = lbCtx, b = lb; if (!c || !b) return;
+  const W = LB_W, H = b.H, cell = b.cell;
+  c.fillStyle = '#efe3c2'; c.fillRect(0, 0, W, H);
+  c.fillStyle = 'rgba(80,140,70,.35)'; c.fillRect(0, 0, cell, cell);
+  c.fillStyle = 'rgba(224,188,107,.7)'; c.fillRect((b.c - 1) * cell, (b.r - 1) * cell, cell, cell);
+  // exit star
+  const ex = (b.c - 0.5) * cell, ey = (b.r - 0.5) * cell; c.fillStyle = '#b8860b'; c.beginPath();
+  for (let i = 0; i < 10; i++) { const rad = i % 2 ? cell * 0.14 : cell * 0.3, a = -Math.PI / 2 + i * Math.PI / 5; c.lineTo(ex + Math.cos(a) * rad, ey + Math.sin(a) * rad); } c.closePath(); c.fill();
+  for (const h of b.holes) { const g = c.createRadialGradient(h.x, h.y, 1, h.x, h.y, cell * 0.32); g.addColorStop(0, '#000'); g.addColorStop(1, '#3a2a18'); c.beginPath(); c.arc(h.x, h.y, cell * 0.32, 0, Math.PI * 2); c.fillStyle = g; c.fill(); }
+  if (b.hint > 0) { c.beginPath(); b.path.forEach((i, k) => { const x = (i % b.c + 0.5) * cell, y = (((i / b.c) | 0) + 0.5) * cell; k ? c.lineTo(x, y) : c.moveTo(x, y); }); c.strokeStyle = 'rgba(184,134,11,.85)'; c.lineWidth = Math.max(3, cell * 0.14); c.setLineDash([cell * 0.3, cell * 0.25]); c.stroke(); c.setLineDash([]); }
+  c.strokeStyle = '#5b3d1e'; c.lineWidth = b.wt; c.lineCap = 'round'; c.beginPath(); for (const s of b.segs) { c.moveTo(s[0], s[1]); c.lineTo(s[2], s[3]); } c.stroke();
+  if (b.mode === 'tilt') {
+    c.beginPath(); c.arc(b.x + 2, b.y + 3, b.rr, 0, Math.PI * 2); c.fillStyle = 'rgba(0,0,0,.3)'; c.fill();
+    const g = c.createRadialGradient(b.x - b.rr * 0.35, b.y - b.rr * 0.35, 1, b.x, b.y, b.rr); g.addColorStop(0, '#f4f6f8'); g.addColorStop(0.5, '#9aa3ad'); g.addColorStop(1, '#4a5058');
+    c.beginPath(); c.arc(b.x, b.y, b.rr, 0, Math.PI * 2); c.fillStyle = g; c.fill();
+  } else {
+    c.beginPath(); c.arc(b.x + 1.5, b.y + 2.5, b.rr, 0, Math.PI * 2); c.fillStyle = 'rgba(0,0,0,.3)'; c.fill();
+    const g = c.createRadialGradient(b.x - b.rr * 0.3, b.y - b.rr * 0.3, 1, b.x, b.y, b.rr); g.addColorStop(0, '#fff1b8'); g.addColorStop(1, '#c8921c');
+    c.beginPath(); c.arc(b.x, b.y, b.rr, 0, Math.PI * 2); c.fillStyle = g; c.fill(); c.lineWidth = 2; c.strokeStyle = '#6b4a0c'; c.stroke();
+  }
+  if (b.msg) {
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 34px sans-serif';
+    const txt = b.done ? lbT('Solved!') + '  ' + (b.t + b.pen).toFixed(1) + ' s' : lbT(b.msg), tw = Math.min(W - 16, c.measureText(txt).width + 40);
+    c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(W / 2 - tw / 2, H / 2 - 30, tw, 60); c.fillStyle = '#fff6d2'; c.fillText(txt, W / 2, H / 2 + 2);
+  }
+}
+function lbUpdateHud() {
+  const el = document.getElementById('lbInfo'); if (!el || !lb) return;
+  const best = (safeGet('lb-best', {}) || {})[lb.mode + lb.level];
+  el.textContent = lbT('Time') + ' ' + (lb.t + lb.pen).toFixed(1) + ' s  ·  ' + lbT('Best') + ' ' + (best ? best.toFixed(1) + ' s' : '–');
+}
+function lbOnTilt(e) {
+  if (e.beta === null || e.gamma === null || e.beta === undefined) return;
+  lbTilt.b = e.beta; lbTilt.g = e.gamma;
+  if (lbTilt.needCal) { lbTilt.offB = e.beta; lbTilt.offG = e.gamma; lbTilt.needCal = false; }
+  lbTilt.seen = true;
+}
+function lbLoop(t) {
+  if (!document.getElementById('lbCanvas')) { lbRaf = 0; window.removeEventListener('deviceorientation', lbOnTilt); return; }
+  const dt = lbLastT ? Math.min(0.05, (t - lbLastT) / 1000) : 0.016; lbLastT = t;
+  const po = document.getElementById('pauseOverlay'), paused = !!(po && po.classList && po.classList.contains('show'));
+  if (!paused && !document.hidden) lbStep(dt);
+  lbDraw(); lbUpdateHud();
+  lbRaf = requestAnimationFrame(lbLoop);
+}
+function renderLabyrinth(resume) {
+  if (lbRaf) { cancelAnimationFrame(lbRaf); lbRaf = 0; }
+  lbStats = Object.assign({ wins: 0 }, safeGet('lb-stats', {}) || {});
+  if (!resume || !lb || lb.mode !== lbMode) lbNew();
+  startTimer();
+  view.innerHTML = `
+    <h2 class="game-title">${adsEsc(lbT('Labyrinth'))}</h2>
+    <p class="game-sub">${adsEsc(lbT('Guide the token from the green start to the golden exit.'))}</p>
+    ${aboutBlock(`
+      <ul>
+        <li>${adsEsc(lbT('Drag your finger on the board. The token follows your finger and cannot pass through walls.'))}</li>
+        <li>${adsEsc(lbT('In tilt mode, tilt the tablet to roll the ball. Without a tilt sensor, drag on the board to push the ball.'))}</li>
+        <li>${adsEsc(lbT('Holes send the ball back to the start with a 5 second penalty.'))}</li>
+        <li>${adsEsc(lbT('The size follows the Easy / Medium / Hard setting in the menu.'))}</li>
+      </ul>`)}
+    ${coachBlock([lbT('Dead ends are often near the sides.'), lbT('If you get lost, follow one wall with your finger.'), lbT('Go slowly near holes.')])}
+    <div class="diff-row sb-modes" id="lbModes" role="group">${['classic', 'tilt'].map(m => `<button type="button" class="diff-btn${m === lbMode ? ' active' : ''}" data-mode="${m}">${adsEsc(lbT(m === 'classic' ? 'Classic maze' : 'Tilt ball'))}</button>`).join('')}</div>
+    <div class="sb-hud"><span id="lbInfo"></span></div>
+    <div class="sb-stage ah-stage"><canvas id="lbCanvas" tabindex="0" role="img" aria-label="${adsEsc(lbT('Drag to move.'))}"></canvas></div>
+    <div class="btn-row" style="justify-content:center;"><button class="btn ghost" id="lbNew" type="button">${adsEsc(lbT('New maze'))}</button><button class="btn ghost" id="lbHint" type="button">${adsEsc(lbT('Hint (+10 s)'))}</button>${lbMode === 'tilt' ? `<button class="btn ghost" id="lbCal" type="button">${adsEsc(lbT('Recalibrate'))}</button>` : ''}</div>
+    <div class="bj-stats" style="margin-top:14px;"><div><b id="lbWins">${lbStats.wins}</b>${adsEsc(lbT('Mazes solved'))}</div></div>
+    ${badgeStickersHTML('labyrinth')}
+  `;
+  lbCanvas = document.getElementById('lbCanvas');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  lbCanvas.width = Math.round(LB_W * dpr); lbCanvas.height = Math.round(lb.H * dpr); lbCanvas.style.aspectRatio = LB_W + ' / ' + lb.H;
+  lbCtx = lbCanvas.getContext('2d'); lbCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const toGame = (e) => { const r = lbCanvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * LB_W / r.width, y: (e.clientY - r.top) * lb.H / r.height }; };
+  lbCanvas.addEventListener('pointerdown', (e) => {
+    try { lbCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+    const g = toGame(e); lb.drag = true; lb.tx = g.x; lb.ty = g.y;
+    if (lb.mode === 'tilt' && !lbTilt.seen && typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') { try { DeviceOrientationEvent.requestPermission().then(s => { if (s === 'granted') window.addEventListener('deviceorientation', lbOnTilt); }).catch(() => {}); } catch (err) {} }
+    if (lb.mode === 'classic' || !lbTilt.seen) lb.started = true;
+    e.preventDefault();
+  });
+  lbCanvas.addEventListener('pointermove', (e) => { if (lb.drag) { const g = toGame(e); lb.tx = g.x; lb.ty = g.y; } });
+  const up = () => { lb.drag = false; }; lbCanvas.addEventListener('pointerup', up); lbCanvas.addEventListener('pointercancel', up);
+  lbCanvas.addEventListener('keydown', (e) => { if (e.key.startsWith('Arrow')) { lb.keys[e.key] = true; lb.started = true; e.preventDefault(); } });
+  lbCanvas.addEventListener('keyup', (e) => { delete lb.keys[e.key]; });
+  document.getElementById('lbModes').querySelectorAll('.diff-btn').forEach(bt => bt.addEventListener('click', () => { lbMode = bt.dataset.mode; safeSet('lb-mode', lbMode); lbNew(); renderLabyrinth(false); }));
+  document.getElementById('lbNew').addEventListener('click', () => { lbNew(); renderLabyrinth(true); });
+  document.getElementById('lbHint').addEventListener('click', () => { if (lb.done) return; lb.hint = 3; lb.pen += 10; });
+  const cal = document.getElementById('lbCal'); if (cal) cal.addEventListener('click', () => { lbTilt.needCal = true; });
+  window.removeEventListener('deviceorientation', lbOnTilt); window.addEventListener('deviceorientation', lbOnTilt);
+  lbLastT = 0; lbRaf = requestAnimationFrame(lbLoop);
 }
 
 /* ---------------- DUNE DRIFT ---------------- */

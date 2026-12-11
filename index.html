@@ -2324,7 +2324,7 @@
   <div class="topbar">
     <h1 id="homeLink">Çayxana Oyunları</h1>
     <div style="display:flex; flex-direction:column; align-items:flex-end; gap:10px;">
-      <div class="tagline">A table of thirty games, all dealt out and ready to play.</div>
+      <div class="tagline">A table of thirty-one games, all dealt out and ready to play.</div>
     </div>
   </div>
   <div class="game-bar">
@@ -2480,6 +2480,7 @@ const GAMES = [
   {id:'darts', name:'Darts', status:'Fully playable', notes:'301 on a real dartboard \u2014 time the sweeping sights, hit doubles to finish, and beat the computer to exactly zero', playable:true, category:'recreational'},
   {id:'airhockey', name:'Air Hockey', status:'Fully playable', notes:'Air hockey on a table \u2014 vs the computer (Easy / Medium / Hard) or 2 players on one tablet, first to 7 goals', playable:true, category:'recreational'},
   {id:'labyrinth', name:'Labyrinth', status:'Fully playable', notes:'A random maze \u2014 drag a token to the exit, or tilt the tablet to roll a ball past holes. Easy / Medium / Hard sizes, best times', playable:true, category:'logic'},
+  {id:'carrom', name:'Carrom', status:'Fully playable', notes:'Flick the striker to pocket your coins and the queen \u2014 vs the computer (Easy / Medium / Hard) or 2 players on one tablet', playable:true, category:'recreational'},
   {id:'snakearena', name:'Snake Arena', status:'Fully playable', notes:'An io-style snake arena \u2014 eat pellets, boost, trap the computer snakes and reach length 100', playable:true, category:'party'},
   {id:'battles', name:'Battles & Tournaments', status:'Playable vs AI', notes:'Best-of-3 battles and 8-player tournaments against AI opponents. Win gems, trophies and rank.', playable:true, category:'stats'},
   {id:'allscores', name:'All Games Score', status:'Fully playable', notes:'A live scoreboard summarizing your record across every game', playable:true, category:'stats'},
@@ -2554,6 +2555,7 @@ const GAME_ACCENTS = {
   darts:          '#D9574A',
   airhockey:      '#3FA7D6',
   labyrinth:      '#8B6B3E',
+  carrom:         '#C9803A',
   snakearena:     '#4CAE7A',
   allscores:      '#D9B36C',
 };
@@ -2609,6 +2611,7 @@ safeSet('timer-enabled', true);
 if (!safeGet('timer-default-on-v3', false)) { timerEnabled = true; safeSet('timer-enabled', true); safeSet('timer-default-on-v3', true); }
 let timerInterval = null;
 let timerStartMs = null;
+const timerSolved = {};   // game id -> true once its stage/puzzle was finished (clock frozen)
 
 function renderTimerToggle() {
   const btn = document.getElementById('timerToggleBtn');
@@ -2630,6 +2633,7 @@ function startTimer() {
   stopTimer();
   if (!timerEnabled) return;
   if (currentGameId && !timerGo[currentGameId]) return;   // the clock only runs after Start is pressed
+  if (currentGameId && timerSolved[currentGameId]) { gameElapsedMs[currentGameId] = 0; timerSolved[currentGameId] = false; }   // a finished stage: the next one starts at 00:00
   const already = (currentGameId && gameElapsedMs[currentGameId]) || 0;
   timerStartMs = Date.now() - already;
   const el = document.getElementById('gameTimer');
@@ -2652,7 +2656,8 @@ function stopTimer() {
 // Like stopTimer(), but for "the puzzle is solved" rather than "left the
 // game": stops the clock from ticking further but leaves it on screen
 // frozen at the final time, instead of hiding it.
-function pauseTimer() {
+function pauseTimer(isPause) {
+  if (!isPause && currentGameId && timerStartMs !== null) timerSolved[currentGameId] = true;
   if (timerInterval) clearInterval(timerInterval);
   timerInterval = null;
   if (timerStartMs !== null && currentGameId) {
@@ -2667,6 +2672,14 @@ function pauseTimer() {
     el.textContent = '⏱ ' + m + ':' + s;
   }
 }
+
+document.addEventListener('click', e => {
+  const b = e.target && e.target.closest && e.target.closest('button');
+  if (!b || !currentGameId || !timerSolved[currentGameId] || timerInterval) return;
+  if (!/new|next|again|replay|shuffle|restart|retry|deal|play|start|continue/i.test((b.id || '') + ' ' + (b.textContent || ''))) return;
+  if (b.closest('#pauseOverlay')) return;
+  setTimeout(() => { if (timerSolved[currentGameId] && !timerInterval) startTimer(); }, 0);
+});
 
 function updateTimerDisplay() {
   const el = document.getElementById('gameTimer');
@@ -3409,7 +3422,7 @@ function togglePause() {
   if (appPaused) {
     // Freeze the game clock too (otherwise it keeps counting behind the overlay).
     timerWasRunningBeforePause = timerInterval !== null;
-    if (timerWasRunningBeforePause) pauseTimer();
+    if (timerWasRunningBeforePause) pauseTimer(true);
     overlay.classList.add('show');
     if (typeof musOnPause === 'function') musOnPause(true);
     btn.textContent = 'Resume';
@@ -3930,7 +3943,7 @@ const FA = {
   'British':'بریتانیایی',
   'Piece style':'سبک مهره‌ها','Photo':'عکس','Ivory & Ebony':'عاج و آبنوس','Greek Myth':'اسطورهٔ یونان','Pharaoh Low-poly':'فرعون (لوپلی)','Pharaoh Gold':'فرعون طلایی','Vikings':'وایکینگ‌ها',
   // hub
-  'A table of thirty games, all dealt out and ready to play.': 'میزی با سی بازی، چیده و آمادهٔ بازی.',
+  'A table of thirty-one games, all dealt out and ready to play.': 'میزی با سی‌ویک بازی، چیده و آمادهٔ بازی.',
   'Search games...': 'جستجوی بازی‌ها...',
   'Your scores live only in this browser, on this device.': 'امتیازهای شما فقط در همین مرورگر و روی همین دستگاه ذخیره می‌شوند.',
   '← Back to the table': '→ بازگشت به میز',
@@ -5249,7 +5262,7 @@ const FA = {
   'Jigsaw': 'پازل جیگسا', '4-Player Cards': 'ورق چهار نفره', 'Court Piece': 'حکم', 'Basra': 'بازی یازده', 'Baloot': 'بلوت', 'Dominoes': 'دومینو',
   'Blackjack': 'بلک‌جک', 'Mahjong Solitaire': 'ماهجونگ تک‌نفره', 'Uno': 'اونو', 'Cross Math': 'ریاضی متقاطع',
   'Sudoku': 'سودوکو', 'Water Sort': 'مرتب‌سازی آب', 'Jenga Boom': 'جنگا بوم', 'Block Clear': 'پاک‌کردن بلوک',
-  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Air Hockey': 'ایرهاکی', 'Labyrinth': 'هزارتو', 'Snake Arena': 'میدان مار', 'All Games Score': 'امتیاز همهٔ بازی‌ها', 'Install app': 'نصب برنامه', 'Install': 'نصب', 'Battles & Tournaments': 'نبردها و مسابقات'
+  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Air Hockey': 'ایرهاکی', 'Labyrinth': 'هزارتو', 'Carrom': 'کاروم', 'Snake Arena': 'میدان مار', 'All Games Score': 'امتیاز همهٔ بازی‌ها', 'Install app': 'نصب برنامه', 'Install': 'نصب', 'Battles & Tournaments': 'نبردها و مسابقات'
 };
 const FA_NOTES = {
   chess: 'شطرنج استاندارد، به‌همراه شطرنج تیمورلنگ (کامل و ساده) و شطرنج دوتایی',
@@ -5284,6 +5297,7 @@ const FA_NOTES = {
   darts: '٣٠١ روی تختهٔ دارت واقعی — زمان‌بندی نشانهٔ چرخان، زدن دابل برای پایان و شکست رایانه تا رسیدن دقیق به صفر',
   airhockey: 'ایرهاکی روی میز — در برابر رایانه (آسان / متوسط / سخت) یا ۲ نفره روی یک تبلت، اولین نفر تا ۷ گل',
   labyrinth: 'لابیرنت — هزارتوی تصادفی؛ مهره را به خروجی برسانید یا تبلت را کج کنید تا توپ بغلتد، با چاله‌ها و بهترین زمان — مهره‌نی چیخیشا چاتدیرین یا تبلتی اَیین کی توپ یوواریلانسین، چوخورلار و ان یاخشی زامانلا',
+  carrom: 'کاروم — مهرهٔ زننده را بزنید و مهره‌ها و وزیر را در جیب بیندازید؛ برابر رایانه (آسان / متوسط / سخت) یا ۲ نفره روی یک تبلت',
   snakearena: 'میدان مار به سبک io — گلوله‌ها را بخورید، سرعت بگیرید، مارهای رایانه را به دام بیندازید و به طول ١٠٠ برسید',
   allscores: 'جدول امتیاز زنده از سابقهٔ شما در همهٔ بازی‌ها'
 };
@@ -6573,7 +6587,7 @@ const AZB = {
   'Dealer': 'پایلایان',
   'Bo': 'بو',
   'Cy': 'سی',
-  'A table of thirty games, all dealt out and ready to play.': 'اوتوز اویونلا دولو بیر ماسا، حاضیر و اوینامایا آماده.',
+  'A table of thirty-one games, all dealt out and ready to play.': 'اوتوز بیر اویونلا دولو بیر ماسا، حاضیر و اوینامایا آماده.',
   'Search games...': 'اویونلاری آختار...',
   'Your scores live only in this browser, on this device.': 'نتیجه‌لریز یالنیز بو بروزرده و بو دستگاهدا ساخلانیر.',
   '← Back to the table': '→ ماسایا قاییت',
@@ -6592,7 +6606,7 @@ const AZB = {
   'Jigsaw': 'جیگساو پازل', '4-Player Cards': 'دؤرد نفرلیک کاغیذ اویونو', 'Court Piece': 'حکم', 'Basra': '١١ اویونو', 'Baloot': 'بلوت', 'Dominoes': 'دومینو',
   'Blackjack': 'بلک‌جک', 'Mahjong Solitaire': 'تک نفرلیک ماهجونگ', 'Uno': 'اونو', 'Cross Math': 'ساییم تاپماجاسی',
   'Sudoku': 'سودوکو', 'Water Sort': 'سو سیرالاما', 'Jenga Boom': 'جنگا بوم', 'Block Clear': 'بلوک تمیزلمه',
-  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Air Hockey': 'ائیر خوکئی', 'Labyrinth': 'لابیرنت', 'Snake Arena': 'ایلان آرناسی', 'All Games Score': 'بوتون اویونلارین حسابی', 'Install app': 'ائپی قورماق', 'Install': 'قور', 'Battles & Tournaments': 'ساواشلار و تورنیرلر'
+  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Air Hockey': 'ائیر خوکئی', 'Labyrinth': 'لابیرنت', 'Carrom': 'کاروم', 'Snake Arena': 'ایلان آرناسی', 'All Games Score': 'بوتون اویونلارین حسابی', 'Install app': 'ائپی قورماق', 'Install': 'قور', 'Battles & Tournaments': 'ساواشلار و تورنیرلر'
 };
 const AZB_NOTES = {
   chess: 'استاندارد شطرنج، تیمورلنگ شطرنجی (تام و ساده) و ایکی‌قات شطرنج وارییانتلاری',
@@ -6626,6 +6640,7 @@ const AZB_NOTES = {
   darts: 'حقیقی دارت تختاسیندا ٣٠١ — فیرلانان هدفی دوزگون زامانلاما، بیتیرمک اوچون ایکی‌قات وور و کامپیوتری دقیقاً صیفیرا چاتماقدا اوت',
   airhockey: 'میز اوستونده ائیر خوکئی — کامپیوترا قارشی (آسان / اورتا / چتین) یا بیر تبلتده ایکی نفرلیک، ۷ قولا قدر',
   labyrinth: 'تصادفی هزارتو — مهره‌نی چیخیشا چاتدیرین یا تبلتی اَیین کی توپ یوواریلانسین، چوخورلار و ان یاخشی زامانلا تصادفی؛ مهره را به خروجی برسانید یا تبلت را کج کنید تا توپ بغلتد، با چاله‌ها و بهترین زمان',
+  carrom: 'کاروم — وورما داشینی چیرپین و داشلاری و وزیری جیبه سالین؛ کامپیوترا قارشی (آسان / اورتا / چتین) یا بیر تبلتده ایکی نفرلیک',
   snakearena: 'io طرزی ایلان آرناسی — توپلاری یئ، سورعتلن، کامپیوتر ایلانلارینی تله‌یه سال و ١٠٠ اوزونلوغا چات',
   allscores: 'بوتون اویونلاردا رکوردونو گؤستران جانلی نتیجه تختاسی'
 };
@@ -7142,6 +7157,7 @@ const RENDER_FNS = {
   darts: renderDarts,
   airhockey: renderAirHockey,
   labyrinth: renderLabyrinth,
+  carrom: renderCarrom,
   snakearena: renderSnakeArena,
 };
 
@@ -20030,6 +20046,7 @@ const SCORE_SOURCES = [
   { name: 'Darts', key: 'dt-stats', fields: [{k:'wins',label:'Wins'},{k:'losses',label:'Losses'}] },
   { name: 'Air Hockey', key: 'ah-stats', fields: [{k:'wins',label:'Wins'},{k:'losses',label:'Losses'}] },
   { name: 'Labyrinth', key: 'lb-stats', fields: [{k:'wins',label:'Solved'}] },
+  { name: 'Carrom', key: 'crm-stats', fields: [{k:'wins',label:'Wins'},{k:'losses',label:'Losses'}] },
   { name: 'Snake Arena', key: 'sn-stats', fields: [{k:'best',label:'Best length'},{k:'wins',label:'Rounds won'},{k:'kills',label:'Snakes trapped'}] },
   { name: 'Dune Drift', key: 'dd-stats', fields: [{k:'levels',label:'Levels cleared'},{k:'best',label:'Highest level'},{k:'stars',label:'Stars collected'}] },
   { name: 'Splash Beads', key: 'sb-stats', fields: [{k:'levels',label:'Levels cleared'},{k:'best',label:'Highest level'},{k:'bestTimed',label:'Best timed run'}] },
@@ -23381,6 +23398,235 @@ function renderLabyrinth(resume) {
   const cal = document.getElementById('lbCal'); if (cal) cal.addEventListener('click', () => { lbTilt.needCal = true; });
   window.removeEventListener('deviceorientation', lbOnTilt); window.addEventListener('deviceorientation', lbOnTilt);
   lbLastT = 0; lbRaf = requestAnimationFrame(lbLoop);
+}
+
+/* ---------------- CARROM ---------------- */
+// 9 white + 9 black coins and a red queen. Slide the striker on your baseline, pull back anywhere and let go to shoot. Vs the computer or 2 players.
+const CRM_S = 400, CRM_F = 14, CRM_CR = 11, CRM_SR = 15, CRM_PR = 26, CRM_K = 2.2, CRM_VMAX = 1050;
+const CRM_PK = [[CRM_F, CRM_F], [CRM_S - CRM_F, CRM_F], [CRM_F, CRM_S - CRM_F], [CRM_S - CRM_F, CRM_S - CRM_F]];
+const CRM_BY = [CRM_S - 56, 56];
+const CRM_TX = {
+  fa: { 'Carrom':'کاروم', 'Flick the striker to pocket your coins. Pocket all nine of yours and the queen to win.':'مهرهٔ زننده را بزنید تا مهره‌هایتان در جیب بیفتد. هر نُه مهرهٔ خودتان و وزیر را در جیب بیندازید تا ببرید.', 'Slide the striker along your baseline, then pull back anywhere on the board and let go to shoot.':'مهرهٔ زننده را روی خط خودتان بلغزانید، بعد هرجای صفحه عقب بکشید و رها کنید تا شلیک شود.', 'Pocket one of your coins to shoot again. The first player has the white coins, the second has the black coins.':'اگر یکی از مهره‌های خودتان در جیب بیفتد دوباره می‌زنید. بازیکن اول سفید و بازیکن دوم سیاه دارد.', 'Pocket the red queen, then one of your own coins on the next shot to cover it. If you fail, the queen goes back to the centre.':'وزیر قرمز را در جیب بیندازید و در ضربهٔ بعد یکی از مهره‌های خودتان را بیندازید تا ثبت شود. اگر نشد، وزیر به مرکز برمی‌گردد.', 'If your striker falls into a pocket, you lose your turn and one of your pocketed coins returns.':'اگر مهرهٔ زننده در جیب بیفتد، نوبتتان می‌سوزد و یکی از مهره‌های جیب‌شده‌تان برمی‌گردد.', 'The computer level follows the Easy / Medium / Hard setting in the menu.':'سطح رایانه از تنظیم آسان / متوسط / سخت در منو پیروی می‌کند.', 'Aim for the middle of a coin, not its edge.':'وسط مهره را هدف بگیرید، نه لبهٔ آن.', 'A gentle shot is often safer than a hard one.':'ضربهٔ آرام معمولاً امن‌تر از ضربهٔ محکم است.', 'Clear your own coins away from the pockets.':'مهره‌های خودتان را از کنار جیب‌ها دور کنید.', 'Vs computer':'برابر رایانه', '2 players':'۲ نفره', 'New game':'بازی تازه', 'Sound: On':'صدا: روشن', 'Sound: Off':'صدا: خاموش', 'White':'سفید', 'Black':'سیاه', 'Queen':'وزیر', 'You':'شما', 'Computer':'رایانه', 'Your turn':'نوبت شما', "Computer's turn":'نوبت رایانه', "White's turn":'نوبت سفید', "Black's turn":'نوبت سیاه', 'You win!':'شما بردید!', 'Computer wins!':'رایانه برد!', 'White wins!':'سفید برد!', 'Black wins!':'سیاه برد!', 'Foul: striker pocketed':'خطا: مهرهٔ زننده افتاد', 'Queen covered!':'وزیر ثبت شد!', 'Queen returned':'وزیر برگشت', 'Drag to aim and shoot.':'برای نشانه‌گیری و شلیک بکشید.' },
+  azb: { 'Carrom':'کاروم', 'Flick the striker to pocket your coins. Pocket all nine of yours and the queen to win.':'وورمانی داشی‌نی چیرپین کی داشلارینیز جیبه دوشسون. اؤز دوققوز داشینیزی و وزیری جیبه سالسانیز قازانارسینیز.', 'Slide the striker along your baseline, then pull back anywhere on the board and let go to shoot.':'وورما داشینی اؤز خطینیزده سورون، سونرا تاختانین هر یئرینده گئری چکین و بوراخین کی آتیلسین.', 'Pocket one of your coins to shoot again. The first player has the white coins, the second has the black coins.':'اؤز داشلارینیزدان بیری جیبه دوشسه یئنه ووراسینیز. بیرینجی اویونچونون آغ، ایکینجینین قارا داشلاری وار.', 'Pocket the red queen, then one of your own coins on the next shot to cover it. If you fail, the queen goes back to the centre.':'قیرمیزی وزیری جیبه سالین، سونرا کی ووروشدا اؤز داشلارینیزدان بیرینی سالین کی ساییلسین. اولماسا وزیر مرکزه قایدیر.', 'If your striker falls into a pocket, you lose your turn and one of your pocketed coins returns.':'وورما داشی جیبه دوشسه، نؤوبتینیز یانار و جیبه دوشن داشلارینیزدان بیری قایدار.', 'The computer level follows the Easy / Medium / Hard setting in the menu.':'کامپیوترین سویه‌سی منیودا کی آسان / اورتا / چتین تنظیمینه گؤره‌دیر.', 'Aim for the middle of a coin, not its edge.':'داشین اورتاسینی نیشان آلین، کنارینی یوخ.', 'A gentle shot is often safer than a hard one.':'یاواش ووروش چوخ زامان سرتدن داها تهلوکسیزدیر.', 'Clear your own coins away from the pockets.':'اؤز داشلارینیزی جیبلردن اوزاق ائدین.', 'Vs computer':'کامپیوترا قارشی', '2 players':'ایکی نفرلیک', 'New game':'تزه اویون', 'Sound: On':'سس: آچیق', 'Sound: Off':'سس: باغلی', 'White':'آغ', 'Black':'قارا', 'Queen':'وزیر', 'You':'سیز', 'Computer':'کامپیوتر', 'Your turn':'سیزین نؤوبتینیز', "Computer's turn":'کامپیوترین نؤوبتی', "White's turn":'آغین نؤوبتی', "Black's turn":'قارانین نؤوبتی', 'You win!':'سیز قازاندینیز!', 'Computer wins!':'کامپیوتر قازاندی!', 'White wins!':'آغ قازاندی!', 'Black wins!':'قارا قازاندی!', 'Foul: striker pocketed':'سهو: وورما داشی دوشدو', 'Queen covered!':'وزیر ساییلدی!', 'Queen returned':'وزیر قایتدی', 'Drag to aim and shoot.':'نیشان آلماق و آتماق اوچون سورون.' }
+};
+function crmT(s) { const d = CRM_TX[APP_LANG]; return (d && d[s]) || s; }
+let crm = null, crmRaf = 0, crmLastT = 0, crmStats = null, crmCanvas = null, crmCtx = null;
+let crmMode = safeGet('crm-mode', 'ai') === '2p' ? '2p' : 'ai';
+function crmLevel() { return gameLevel === 'easy' ? 0 : gameLevel === 'hard' ? 2 : 1; }
+function crmCoin(x, y, color) { return { x, y, vx: 0, vy: 0, r: CRM_CR, m: 1, color, out: false, outAt: 0 }; }
+function crmNew() {
+  const c = CRM_S / 2, coins = [crmCoin(c, c, 'q')];
+  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; coins.push(crmCoin(c + Math.cos(a) * 22.6, c + Math.sin(a) * 22.6, i % 2 ? 'b' : 'w')); }
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; coins.push(crmCoin(c + Math.cos(a) * 44, c + Math.sin(a) * 44, i % 2 ? 'b' : 'w')); }
+  crm = { mode: crmMode, coins, striker: null, cur: 0, phase: 'turn', queen: { state: 'board', by: -1 }, shot: null, msg: '', msgT: 0, still: 0, drag: null, ai: null, winner: -1, seq: 0 };
+  crmSpawn(); crmStartTurn();
+}
+function crmFree(x, y, rad) { return crm.coins.every(c => c.out || Math.hypot(c.x - x, c.y - y) > (rad || CRM_SR) + CRM_CR + 1); }
+function crmSpawn() {
+  const y = CRM_BY[crm.cur]; let x = CRM_S / 2;
+  for (let d = 0; d <= 140; d += 8) { if (crmFree(x + d, y)) { x += d; break; } if (crmFree(x - d, y)) { x -= d; break; } }
+  crm.striker = { x, y, vx: 0, vy: 0, r: CRM_SR, m: 2.4, color: 's', out: false };
+}
+function crmStartTurn() {
+  crm.phase = 'turn'; crm.shot = { own: 0, opp: 0, queen: false, foul: false }; crm.drag = null;
+  crm.ai = (crm.mode === 'ai' && crm.cur === 1) ? { st: 'wait', t: 0.8, plan: null } : null;
+}
+function crmSegDist(ax, ay, bx, by, px, py) {
+  const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1; let t = ((px - ax) * dx + (py - ay) * dy) / l2; t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+function crmReturn(c) {
+  c.out = false; c.vx = c.vy = 0;
+  const m = CRM_S / 2;
+  for (let rad = 0; rad <= 80; rad += 6) for (let k = 0; k < (rad ? 12 : 1); k++) {
+    const a = k * Math.PI / 6, x = m + Math.cos(a) * rad, y = m + Math.sin(a) * rad;
+    if (crm.coins.every(o => o === c || o.out || Math.hypot(o.x - x, o.y - y) > 2 * CRM_CR + 1) && (!crm.striker || crm.striker.out || Math.hypot(crm.striker.x - x, crm.striker.y - y) > CRM_SR + CRM_CR + 1)) { c.x = x; c.y = y; return; }
+  }
+  c.x = m; c.y = m;
+}
+function crmPocket(b) {
+  b.out = true; b.vx = b.vy = 0; b.outAt = ++crm.seq; const col = crm.cur === 0 ? 'w' : 'b';
+  if (b.color === 's') crm.shot.foul = true; else if (b.color === 'q') crm.shot.queen = true; else if (b.color === col) crm.shot.own++; else crm.shot.opp++;
+  ahBeep(180, 0.18, 'sine', 0.12);
+}
+function crmPhys(h) {
+  const B = crm.coins.filter(c => !c.out); if (crm.striker && !crm.striker.out) B.push(crm.striker);
+  const damp = Math.exp(-CRM_K * h);
+  for (const b of B) {
+    b.x += b.vx * h; b.y += b.vy * h; b.vx *= damp; b.vy *= damp;
+    const lo = CRM_F + b.r, hi = CRM_S - CRM_F - b.r;
+    if (b.x < lo) { b.x = lo; b.vx = Math.abs(b.vx) * 0.8; } else if (b.x > hi) { b.x = hi; b.vx = -Math.abs(b.vx) * 0.8; }
+    if (b.y < lo) { b.y = lo; b.vy = Math.abs(b.vy) * 0.8; } else if (b.y > hi) { b.y = hi; b.vy = -Math.abs(b.vy) * 0.8; }
+  }
+  for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
+    const a = B[i], b = B[j]; let dx = b.x - a.x, dy = b.y - a.y; const d = Math.hypot(dx, dy), min = a.r + b.r;
+    if (d < min && d > 0.0001) {
+      dx /= d; dy /= d; const ia = 1 / a.m, ib = 1 / b.m, push = (min - d) / (ia + ib);
+      a.x -= dx * push * ia; a.y -= dy * push * ia; b.x += dx * push * ib; b.y += dy * push * ib;
+      const rv = (b.vx - a.vx) * dx + (b.vy - a.vy) * dy;
+      if (rv < 0) { const j2 = -(1 + 0.88) * rv / (ia + ib); a.vx -= j2 * ia * dx; a.vy -= j2 * ia * dy; b.vx += j2 * ib * dx; b.vy += j2 * ib * dy; const now = performance.now(); if (!crm.lastHit || now - crm.lastHit > 50) { crm.lastHit = now; ahBeep(520 + Math.min(300, -rv * 0.3), 0.04, 'square', 0.05); } }
+    }
+  }
+  for (const b of B) for (const p of CRM_PK) if (!b.out && Math.hypot(b.x - p[0], b.y - p[1]) < CRM_PR) crmPocket(b);
+}
+function crmShoot(ang, v0) {
+  const s = crm.striker; s.vx = Math.cos(ang) * v0; s.vy = Math.sin(ang) * v0; crm.phase = 'moving'; crm.still = 0; crm.ai = null; crm.drag = null;
+  ahBeep(300, 0.07, 'triangle', 0.08);
+}
+function crmResolve() {
+  const p = crm.cur, col = p === 0 ? 'w' : 'b', S = crm.shot, Q = crm.queen; let again = false, msg = '';
+  if (S.foul) {
+    const own = crm.coins.filter(c => c.out && c.color === col).sort((a, b) => a.outAt - b.outAt);
+    if (own.length) crmReturn(own[own.length - 1]);
+    if (S.queen || Q.state === 'pending') { crmReturn(crm.coins[0]); Q.state = 'board'; }
+    msg = 'Foul: striker pocketed';
+  } else {
+    if (S.queen) { Q.state = 'pending'; Q.by = p; again = true; }
+    if (S.own > 0) { if (Q.state === 'pending' && Q.by === p) { Q.state = 'done'; msg = 'Queen covered!'; } again = true; }
+    else if (Q.state === 'pending' && !S.queen) { crmReturn(crm.coins[0]); Q.state = 'board'; again = false; msg = 'Queen returned'; }
+  }
+  let winner = -1;
+  for (const [cc, pl] of [['w', 0], ['b', 1]]) {
+    const out = crm.coins.filter(c => c.out && c.color === cc);
+    if (out.length === 9) { if (Q.state === 'done') winner = pl; else { out.sort((a, b) => a.outAt - b.outAt); crmReturn(out[out.length - 1]); if (pl === p) again = false; } }
+  }
+  if (msg) { crm.msg = msg; crm.msgT = 1.6; }
+  if (winner >= 0) { crmFinish(winner); return; }
+  if (!again) crm.cur = 1 - crm.cur;
+  crmSpawn(); crmStartTurn();
+}
+function crmFinish(winner) {
+  crm.phase = 'over'; crm.winner = winner; crm.striker = null;
+  if (crm.mode === 'ai') {
+    if (winner === 0) { crm.msg = 'You win!'; crmStats.wins++; try { awardBadges('carrom', crmStats.wins); } catch (e) {} } else { crm.msg = 'Computer wins!'; crmStats.losses++; }
+    safeSet('crm-stats', crmStats); const w = document.getElementById('crmWins'), l = document.getElementById('crmLosses'); if (w) w.textContent = crmStats.wins; if (l) l.textContent = crmStats.losses;
+  } else crm.msg = winner === 0 ? 'White wins!' : 'Black wins!';
+  crm.msgT = 0; ahBeep(winner === 0 ? 880 : 330, 0.5, 'triangle', 0.1);
+}
+function crmAiPlan() {
+  const p = crm.cur, col = p === 0 ? 'w' : 'b', by = CRM_BY[p], dirY = p === 0 ? -1 : 1, lv = crmLevel();
+  const targets = crm.coins.filter(c => !c.out && (c.color === col || c.color === 'q')), cands = [];
+  for (const t of targets) for (const pk of CRM_PK) {
+    let dx = pk[0] - t.x, dy = pk[1] - t.y; const dl = Math.hypot(dx, dy); if (dl < 1) continue; dx /= dl; dy /= dl;
+    const gx = t.x - dx * (CRM_SR + CRM_CR), gy = t.y - dy * (CRM_SR + CRM_CR), lim = CRM_F + CRM_SR;
+    if (gx < lim || gx > CRM_S - lim || gy < lim || gy > CRM_S - lim) continue;
+    const oth = crm.coins.filter(o => !o.out && o !== t);
+    if (!oth.every(o => crmSegDist(t.x, t.y, pk[0], pk[1], o.x, o.y) > 2 * CRM_CR + 1)) continue;
+    for (let x = 60; x <= 340; x += 10) {
+      if (!crmFree(x, by)) continue;
+      const vx = gx - x, vy = gy - by, vl = Math.hypot(vx, vy); if (vl < 1 || vy * dirY <= 0) continue;
+      const cs = (vx * dx + vy * dy) / vl; if (cs < 0.4) continue;
+      if (!oth.every(o => crmSegDist(x, by, gx, gy, o.x, o.y) > CRM_SR + CRM_CR - 1)) continue;
+      cands.push({ x, vx, vy, vl, dl, score: cs * 70 - (vl + dl) * 0.06 - (t.color === 'q' ? 6 : 0) });
+    }
+  }
+  const sd = [0.17, 0.08, 0.026][lv], pn = [0.2, 0.1, 0.04][lv];
+  let x, ang, v0;
+  if (cands.length) {
+    cands.sort((a, b) => b.score - a.score); const top = cands.slice(0, [4, 2, 1][lv]), c = top[Math.floor(Math.random() * top.length)];
+    x = c.x; ang = Math.atan2(c.vy, c.vx) + (Math.random() - 0.5) * 2 * sd; v0 = Math.max(260, Math.min(CRM_VMAX, CRM_K * (c.vl + c.dl * 1.5) * 1.1));
+  } else {
+    const own = targets.length ? targets[Math.floor(Math.random() * targets.length)] : crm.coins[0]; x = 200; for (let d = 0; d < 140; d += 10) { if (crmFree(200 + d, by)) { x = 200 + d; break; } if (crmFree(200 - d, by)) { x = 200 - d; break; } }
+    ang = Math.atan2(own.y - by, own.x - x) + (Math.random() - 0.5) * 2 * sd; v0 = Math.max(260, Math.min(CRM_VMAX, CRM_K * Math.hypot(own.x - x, own.y - by) * 1.15));
+  }
+  v0 *= 1 + (Math.random() - 0.5) * 2 * pn; return { x, ang, v0 };
+}
+function crmStep(dt) {
+  if (!crm) return;
+  if (crm.msgT > 0) { crm.msgT -= dt; if (crm.msgT <= 0) crm.msg = ''; }
+  if (crm.phase === 'turn' && crm.ai) {
+    const a = crm.ai; a.t -= dt;
+    if (a.st === 'wait' && a.t <= 0) { a.plan = crmAiPlan(); crm.striker.x = a.plan.x; a.st = 'aim'; a.t = 0.7; }
+    else if (a.st === 'aim' && a.t <= 0) crmShoot(a.plan.ang, a.plan.v0);
+  } else if (crm.phase === 'moving') {
+    const n = 6, h = dt / n; for (let i = 0; i < n; i++) crmPhys(h);
+    let mv = 0; for (const c of crm.coins) if (!c.out) mv = Math.max(mv, Math.hypot(c.vx, c.vy)); if (crm.striker && !crm.striker.out) mv = Math.max(mv, Math.hypot(crm.striker.vx, crm.striker.vy));
+    if (mv < 8) { crm.still += dt; if (crm.still > 0.2) crmResolve(); } else crm.still = 0;
+  }
+}
+function crmDraw() {
+  const c = crmCtx; if (!c || !crm) return; const S = CRM_S, F = CRM_F;
+  c.fillStyle = '#6b4423'; c.fillRect(0, 0, S, S); c.strokeStyle = '#3d2711'; c.lineWidth = 3; c.strokeRect(1.5, 1.5, S - 3, S - 3);
+  c.fillStyle = '#e8cf95'; c.fillRect(F, F, S - 2 * F, S - 2 * F);
+  c.strokeStyle = '#8a3a2a'; c.lineWidth = 2;
+  c.beginPath(); c.arc(S / 2, S / 2, 58, 0, Math.PI * 2); c.stroke(); c.beginPath(); c.arc(S / 2, S / 2, 8, 0, Math.PI * 2); c.stroke();
+  for (const y of CRM_BY) { c.beginPath(); c.moveTo(60, y - 13); c.lineTo(S - 60, y - 13); c.moveTo(60, y + 13); c.lineTo(S - 60, y + 13); c.stroke(); for (const x of [60, S - 60]) { c.beginPath(); c.arc(x, y, 13, 0, Math.PI * 2); c.stroke(); } }
+  c.beginPath(); c.moveTo(F + 50, F + 50); c.lineTo(F + 8, F + 8); c.moveTo(S - F - 50, F + 50); c.lineTo(S - F - 8, F + 8); c.moveTo(F + 50, S - F - 50); c.lineTo(F + 8, S - F - 8); c.moveTo(S - F - 50, S - F - 50); c.lineTo(S - F - 8, S - F - 8); c.stroke();
+  for (const p of CRM_PK) { c.save(); c.beginPath(); c.rect(0, 0, S, S); c.clip(); const g = c.createRadialGradient(p[0], p[1], 2, p[0], p[1], CRM_PR - 2); g.addColorStop(0, '#000'); g.addColorStop(1, '#2a1a0c'); c.beginPath(); c.arc(p[0], p[1], CRM_PR - 2, 0, Math.PI * 2); c.fillStyle = g; c.fill(); c.restore(); }
+  const disc = (b, fill, ring) => { c.beginPath(); c.arc(b.x + 1.5, b.y + 2.5, b.r, 0, Math.PI * 2); c.fillStyle = 'rgba(0,0,0,.28)'; c.fill(); c.beginPath(); c.arc(b.x, b.y, b.r, 0, Math.PI * 2); c.fillStyle = fill; c.fill(); c.lineWidth = 2; c.strokeStyle = ring; c.stroke(); c.beginPath(); c.arc(b.x, b.y, b.r * 0.5, 0, Math.PI * 2); c.strokeStyle = ring; c.lineWidth = 1; c.stroke(); };
+  for (const b of crm.coins) if (!b.out) disc(b, b.color === 'w' ? '#f7f0dc' : b.color === 'b' ? '#2b2521' : '#c8412e', b.color === 'w' ? '#a89a76' : b.color === 'b' ? '#000' : '#7a1d10');
+  const s = crm.striker;
+  if (s && !s.out) {
+    if (crm.phase === 'turn') { let dx = 0, dy = 0, pw = 0; if (crm.drag && crm.drag.mode === 'aim') { dx = crm.drag.sx - crm.drag.cx; dy = crm.drag.sy - crm.drag.cy; pw = Math.min(1, Math.hypot(dx, dy) / 120); } else if (crm.ai && crm.ai.st === 'aim') { dx = Math.cos(crm.ai.plan.ang); dy = Math.sin(crm.ai.plan.ang); pw = Math.min(1, crm.ai.plan.v0 / CRM_VMAX); } const l = Math.hypot(dx, dy);
+      if (l > 1e-6 && pw > 0.02) { dx /= l; dy /= l; const len = 40 + pw * 170; c.setLineDash([6, 6]); c.strokeStyle = 'rgba(30,60,120,.85)'; c.lineWidth = 3; c.beginPath(); c.moveTo(s.x + dx * s.r, s.y + dy * s.r); c.lineTo(s.x + dx * len, s.y + dy * len); c.stroke(); c.setLineDash([]); c.fillStyle = 'rgba(30,60,120,.85)'; c.beginPath(); c.arc(s.x + dx * len, s.y + dy * len, 5, 0, Math.PI * 2); c.fill(); } }
+    disc(s, crm.cur === 0 ? '#9db8d9' : '#d9a89d', crm.cur === 0 ? '#24456e' : '#6e2a24');
+  }
+  if (crm.msg) { c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 30px sans-serif'; const tw = Math.min(S - 20, c.measureText(crmT(crm.msg)).width + 40); c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(S / 2 - tw / 2, S / 2 - 26, tw, 52); c.fillStyle = '#fff6d2'; c.fillText(crmT(crm.msg), S / 2, S / 2 + 2); }
+}
+function crmUpdateHud() {
+  const el = document.getElementById('crmInfo'); if (!el || !crm) return;
+  const w = crm.coins.filter(c => c.out && c.color === 'w').length, b = crm.coins.filter(c => c.out && c.color === 'b').length, ai = crm.mode === 'ai';
+  const q = crm.queen.state === 'done' ? '✓' : crm.queen.state === 'pending' ? '…' : '–';
+  const turn = crm.phase === 'over' ? '' : ' · ' + (ai ? (crm.cur === 0 ? crmT('Your turn') : crmT("Computer's turn")) : (crm.cur === 0 ? crmT("White's turn") : crmT("Black's turn")));
+  el.textContent = crmT('White') + (ai ? ' (' + crmT('You') + ')' : '') + ' ' + w + '/9 · ' + crmT('Black') + (ai ? ' (' + crmT('Computer') + ')' : '') + ' ' + b + '/9 · ' + crmT('Queen') + ' ' + q + turn;
+}
+function crmLoop(t) {
+  if (!document.getElementById('crmCanvas')) { crmRaf = 0; return; }
+  const dt = crmLastT ? Math.min(0.05, (t - crmLastT) / 1000) : 0.016; crmLastT = t;
+  const po = document.getElementById('pauseOverlay'), paused = !!(po && po.classList && po.classList.contains('show'));
+  if (!paused && !document.hidden) crmStep(dt);
+  crmDraw(); crmUpdateHud(); crmRaf = requestAnimationFrame(crmLoop);
+}
+function renderCarrom(resume) {
+  if (crmRaf) { cancelAnimationFrame(crmRaf); crmRaf = 0; }
+  crmStats = Object.assign({ wins: 0, losses: 0 }, safeGet('crm-stats', {}) || {});
+  if (!resume || !crm || crm.mode !== crmMode) crmNew();
+  startTimer();
+  view.innerHTML = `
+    <h2 class="game-title">${adsEsc(crmT('Carrom'))}</h2>
+    <p class="game-sub">${adsEsc(crmT('Flick the striker to pocket your coins. Pocket all nine of yours and the queen to win.'))}</p>
+    ${aboutBlock(`
+      <ul>
+        <li>${adsEsc(crmT('Slide the striker along your baseline, then pull back anywhere on the board and let go to shoot.'))}</li>
+        <li>${adsEsc(crmT('Pocket one of your coins to shoot again. The first player has the white coins, the second has the black coins.'))}</li>
+        <li>${adsEsc(crmT('Pocket the red queen, then one of your own coins on the next shot to cover it. If you fail, the queen goes back to the centre.'))}</li>
+        <li>${adsEsc(crmT('If your striker falls into a pocket, you lose your turn and one of your pocketed coins returns.'))}</li>
+        <li>${adsEsc(crmT('The computer level follows the Easy / Medium / Hard setting in the menu.'))}</li>
+      </ul>`)}
+    ${coachBlock([crmT('Aim for the middle of a coin, not its edge.'), crmT('A gentle shot is often safer than a hard one.'), crmT('Clear your own coins away from the pockets.')])}
+    <div class="diff-row sb-modes" id="crmModes" role="group">${['ai', '2p'].map(m => `<button type="button" class="diff-btn${m === crmMode ? ' active' : ''}" data-mode="${m}">${adsEsc(crmT(m === 'ai' ? 'Vs computer' : '2 players'))}</button>`).join('')}</div>
+    <div class="sb-hud"><span id="crmInfo"></span></div>
+    <div class="sb-stage ah-stage"><canvas id="crmCanvas" tabindex="0" role="img" aria-label="${adsEsc(crmT('Drag to aim and shoot.'))}"></canvas></div>
+    <div class="btn-row" style="justify-content:center;"><button class="btn ghost" id="crmNew" type="button">${adsEsc(crmT('New game'))}</button><button class="btn ghost" id="crmSound" type="button">${adsEsc(crmT(AHS.on ? 'Sound: On' : 'Sound: Off'))}</button></div>
+    <div class="bj-stats" style="margin-top:14px;"><div><b id="crmWins">${crmStats.wins}</b>Wins</div><div><b id="crmLosses">${crmStats.losses}</b>Losses</div></div>
+    ${badgeStickersHTML('carrom')}
+  `;
+  crmCanvas = document.getElementById('crmCanvas');
+  const dpr = Math.min(2, window.devicePixelRatio || 1); crmCanvas.width = CRM_S * dpr; crmCanvas.height = CRM_S * dpr; crmCanvas.style.aspectRatio = '1 / 1';
+  crmCtx = crmCanvas.getContext('2d'); crmCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const toGame = (e) => { const r = crmCanvas.getBoundingClientRect(); return { x: (e.clientX - r.left) * CRM_S / r.width, y: (e.clientY - r.top) * CRM_S / r.height }; };
+  const human = () => crm.phase === 'turn' && !crm.ai && crm.striker && !(crm.mode === 'ai' && crm.cur === 1);
+  crmCanvas.addEventListener('pointerdown', (e) => {
+    if (!human()) return; try { crmCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+    const g = toGame(e), s = crm.striker;
+    if (Math.abs(g.y - s.y) < 28 && g.x > 40 && g.x < CRM_S - 40) crm.drag = { mode: 'place', id: e.pointerId };
+    else crm.drag = { mode: 'aim', id: e.pointerId, sx: g.x, sy: g.y, cx: g.x, cy: g.y };
+    if (crm.drag.mode === 'place') { const nx = Math.max(60, Math.min(CRM_S - 60, g.x)); if (crmFree(nx, s.y)) s.x = nx; }
+    e.preventDefault();
+  });
+  crmCanvas.addEventListener('pointermove', (e) => {
+    if (!crm.drag || crm.drag.id !== e.pointerId || !human()) return; const g = toGame(e), s = crm.striker;
+    if (crm.drag.mode === 'place') { const nx = Math.max(60, Math.min(CRM_S - 60, g.x)); if (crmFree(nx, s.y)) s.x = nx; } else { crm.drag.cx = g.x; crm.drag.cy = g.y; }
+  });
+  const up = (e) => {
+    const d = crm.drag; if (!d || d.id !== e.pointerId) return; crm.drag = null;
+    if (d.mode === 'aim' && human()) { const dx = d.sx - d.cx, dy = d.sy - d.cy, pw = Math.min(1, Math.hypot(dx, dy) / 120); if (pw > 0.08) crmShoot(Math.atan2(dy, dx), pw * CRM_VMAX); }
+  };
+  crmCanvas.addEventListener('pointerup', up); crmCanvas.addEventListener('pointercancel', (e) => { if (crm.drag && crm.drag.id === e.pointerId) crm.drag = null; });
+  document.getElementById('crmModes').querySelectorAll('.diff-btn').forEach(bt => bt.addEventListener('click', () => { crmMode = bt.dataset.mode; safeSet('crm-mode', crmMode); crmNew(); renderCarrom(false); }));
+  document.getElementById('crmNew').addEventListener('click', () => { crmNew(); });
+  document.getElementById('crmSound').addEventListener('click', (e) => { AHS.on = !AHS.on; safeSet('ah-sound', AHS.on); e.currentTarget.textContent = crmT(AHS.on ? 'Sound: On' : 'Sound: Off'); });
+  crmLastT = 0; crmRaf = requestAnimationFrame(crmLoop);
 }
 
 /* ---------------- DUNE DRIFT ---------------- */

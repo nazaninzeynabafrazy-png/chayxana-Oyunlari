@@ -20126,7 +20126,7 @@ function renderScoreGrid() {
       const raw = stats ? (stats[f.k] || 0) : 0;
       const shown = f.format ? f.format(raw) : raw;
       return `<div><b>${shown}</b>${f.label}</div>`;
-    }).join('');
+    }).join('') + ((safeGet('lg-times', {}) || {})[source.key] ? `<div><b>${formatScoreClock(safeGet('lg-times', {})[source.key])}</b>Best winning time</div>` : '');
     card.innerHTML = `<h3>${source.name}</h3><div class="bj-stats">${rowsHtml}</div>`;
     if (!stats) card.style.opacity = '0.5';
     grid.appendChild(card);
@@ -25779,6 +25779,7 @@ function btStatsNow(game) { return safeGet(game === 'chess' ? 'ch-stats' : 'ck-s
 function btLaunch() {
   const s = btSeries(); if (!s || s.done) return;
   const lv = BT.levels[s.level];
+  if (BT_GEN[s.game]) { const g = btGenTotals(s.game); btSnap = { game: s.game, gen: true, w: g.w, l: g.l, d: g.d }; btPhase = 'playing'; openGame(s.game); return; }
   const snap = btStatsNow(s.game); btSnap = { game: s.game, wins: snap.wins || 0, losses: snap.losses || 0 };
   btPhase = 'launching';
   const idx = s.games.length;
@@ -25801,10 +25802,11 @@ function btLaunch() {
   }, 250);
 }
 
-function btBoardVisible(s) { const el = document.getElementById(s.game === 'chess' ? 'chBoard' : 'ckBoard'); return !!(el && el.offsetParent !== null && currentGameId === s.game); }
+function btBoardVisible(s) { if (BT_GEN[s.game]) return currentGameId === s.game; const el = document.getElementById(s.game === 'chess' ? 'chBoard' : 'ckBoard'); return !!(el && el.offsetParent !== null && currentGameId === s.game); }
 function btPoll() {
   const s = btSeries();
   if (!s || s.done || !btSnap) { btRenderBar(); return; }
+  if (BT_GEN[s.game]) { btGenPoll(s); btRenderBar(); return; }
   let inGame = false, over = false;
   if (s.game === 'chess') { inGame = typeof chOver !== 'undefined' && chOver === false && chVariant === 'standard' && !!chState; over = typeof chOver !== 'undefined' && chOver === true; }
   else { inGame = typeof ckOver !== 'undefined' && ckOver === false && !!ckBoard; over = typeof ckOver !== 'undefined' && ckOver === true; }
@@ -25929,7 +25931,8 @@ function renderBattles() {
     ${live}
     <h3 class="hub-section-title" style="margin-top:10px;">New series</h3>
     <p style="margin:8px 0 6px;font-size:13px;opacity:.85;">Mode</p><div class="ch-tier-row" style="display:flex;gap:6px;">${chip('mode', 'battle', 'Battle (best of 3)', btUiMode === 'battle')}${chip('mode', 'tour', 'Tournament (8 players)', btUiMode === 'tour')}</div>
-    <p style="margin:12px 0 6px;font-size:13px;opacity:.85;">Game</p><div class="ch-tier-row" style="display:flex;gap:6px;">${chip('game', 'chess', 'Chess', btUiGame === 'chess')}${chip('game', 'checkers', 'Checkers', btUiGame === 'checkers')}</div>
+    <p style="margin:12px 0 6px;font-size:13px;opacity:.85;">Game</p><div class="ch-tier-row" style="display:flex;gap:6px;"></div><select id="btGame" style="width:100%;padding:9px;border-radius:8px;background:#12332a;color:inherit;border:1px solid rgba(255,255,255,.25);">${['chess', 'checkers'].concat(Object.keys(BT_GEN)).map(id => '<option value="' + id + '"' + (id === btUiGame ? ' selected' : '') + '>' + btEsc(BT.gameLabel[id] || id) + '</option>').join('')}</select>
+    ${BT_GEN[btUiGame] ? '<p style="font-size:12px;opacity:.85;margin:8px 0 0;">The game is your opponent. Set its own difficulty inside the game and start each round yourself. Your wins, draws and losses are counted automatically. The level below only sets the reward.</p>' : ''}
     <div id="btVarWrap" style="display:${btUiGame === 'checkers' ? '' : 'none'};margin-top:10px;"><select id="btVariant" style="width:100%;padding:9px;border-radius:8px;background:#12332a;color:inherit;border:1px solid rgba(255,255,255,.25);">${variants}</select></div>
     <p style="margin:12px 0 6px;font-size:13px;opacity:.85;">Level of the AI</p><div class="ch-tier-row" style="display:flex;gap:6px;">${['easy', 'medium', 'hard'].map(k => chip('level', k, BT.levels[k].label + ' · 💎' + (btUiMode === 'tour' ? BT.levels[k].cup : BT.levels[k].gems), btUiLevel === k)).join('')}</div>
     <div class="btn-row" style="margin-top:16px;"><button class="btn" id="btStart" type="button">Start ${btUiMode === 'tour' ? 'tournament' : 'battle'}</button></div>
@@ -25940,6 +25943,7 @@ function renderBattles() {
     if (g === 'mode') btUiMode = v; else if (g === 'game') btUiGame = v; else btUiLevel = v;
     renderBattles();
   }));
+  const gsel = document.getElementById('btGame'); if (gsel) gsel.addEventListener('change', () => { btUiGame = gsel.value; renderBattles(); });
   const vsel = document.getElementById('btVariant'); if (vsel) vsel.addEventListener('change', () => { btUiVariant = vsel.value; });
   document.getElementById('btStart').addEventListener('click', () => {
     const cur = btSeries();
@@ -25967,21 +25971,21 @@ const LG = {
       weekly: 'Weekly', monthly: 'Monthly', seasonal: 'Seasonal', yearly: 'Yearly', group: 'Group', period: 'Period',
       pos: '#', player: 'Player', duel: 'Duels', rank: 'Rank', total: 'Total', you: 'you',
       rules: 'Duel games: win 3, draw 1, loss 0. Score games: rank points inside your group (1st = 20 ... 20th = 1). Total = all points added.',
-      loading: 'Loading...', offline: 'Cannot reach the league server. Check your internet and try again.',
+      times: 'My best winning times', loading: 'Loading...', offline: 'Cannot reach the league server. Check your internet and try again.',
       taken: 'This nickname is already taken. Try another.', bad: 'Use 3-16 letters, digits, space, - or _.', empty: 'No players yet.' },
     fa: { title: 'لیگ', sub: 'با ۱۹ بازیکن دیگر رقابت کن. جدول هفتگی، ماهانه، فصلی و سالانه. فقط یک نام مستعار: بدون رمز و ایمیل.',
       nick: 'یک نام مستعار انتخاب کن (۳ تا ۱۶ حرف یا رقم)', join: 'ورود به لیگ', change: 'تغییر نام مستعار', refresh: 'تازه‌سازی',
       weekly: 'هفتگی', monthly: 'ماهانه', seasonal: 'فصلی', yearly: 'سالانه', group: 'گروه', period: 'دوره',
       pos: '#', player: 'بازیکن', duel: 'دوئل', rank: 'رتبه', total: 'جمع', you: 'شما',
       rules: 'بازی‌های دونفره: برد ۳، مساوی ۱، باخت ۰. بازی‌های امتیازی: امتیاز رتبه در گروه شما (اول = ۲۰ ... بیستم = ۱). جمع = همهٔ امتیازها.',
-      loading: 'در حال بارگیری...', offline: 'به سرور لیگ وصل نشد. اینترنت را بررسی کن و دوباره امتحان کن.',
+      times: 'سریع‌ترین زمان‌های برد من', loading: 'در حال بارگیری...', offline: 'به سرور لیگ وصل نشد. اینترنت را بررسی کن و دوباره امتحان کن.',
       taken: 'این نام مستعار قبلاً گرفته شده. نام دیگری امتحان کن.', bad: 'از ۳ تا ۱۶ حرف، رقم، فاصله، - یا _ استفاده کن.', empty: 'هنوز بازیکنی نیست.' },
     azb: { title: 'لیقا', sub: '۱۹ باشقا اویونچو ایله یاریش. هفتهلیک، آیلیق، فصیللیک و ایللیک جدول‌لر. یالنیز تخلّص: پارول و ایمیل یوخ.',
       nick: 'بیر تخلّص سئچ (۳ دن ۱۶ یا قدر حرف یا رقم)', join: 'لیقایا قوشول', change: 'تخلّصو دَیشدیر', refresh: 'یئنیله',
       weekly: 'هفتهلیک', monthly: 'آیلیق', seasonal: 'فصیللیک', yearly: 'ایللیک', group: 'قروپ', period: 'دؤوره',
       pos: '#', player: 'اویونچو', duel: 'دوئل', rank: 'رتبه', total: 'جَم', you: 'سن',
       rules: 'ایکی نفرلیک اویونلار: اوتما ۳، بَرابَر ۱، اوتولما ۰. نتیجه اویونلاری: قروپوندا رتبه بالی (۱-جی = ۲۰ ... ۲۰-جی = ۱). جَم = بوتون بال‌لار.',
-      loading: 'یوکلنیر...', offline: 'لیقا سروری ایله باغلانتی یوخدور. اینترنتی یوخلا و یئنیدن سیناقدان کئچیر.',
+      times: 'اَن سورَتلی اوتما زامانلاریم', loading: 'یوکلنیر...', offline: 'لیقا سروری ایله باغلانتی یوخدور. اینترنتی یوخلا و یئنیدن سیناقدان کئچیر.',
       taken: 'بو تخلّص آرتیق توتولوب. باشقاسینی سین.', bad: '۳ دن ۱۶ یا قدر حرف، رقم، بوشلوق، - یا _ ایشلت.', empty: 'هله اویونچو یوخدور.' }
   },
   tab: 'weekly', timer: null, busy: false
@@ -26017,6 +26021,8 @@ function lgScan() {
       if (ks.includes('bestTimeMs') && (st.bestTimeMs | 0) > 0) score[id + '_tm'] = { v: Math.round(st.bestTimeMs / 1000), lower: true };
     }
   });
+  const wt = safeGet('lg-times', {}) || {};
+  Object.keys(wt).forEach(k => { if (wt[k] > 0) score[k.replace('-stats', '') + '_tw'] = { v: Math.round(wt[k] / 1000), lower: true }; });
   return { duel, score };
 }
 function lgBaseline() { safeSet('lg-base', lgScan().duel); safeSet('lg-sent', {}); }
@@ -26092,7 +26098,7 @@ async function renderLeague() {
     '<div class="ch-tier-row" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;">' + tabs + '</div>' +
     '<div id="lgBody" style="min-height:120px;">' + lgT('loading') + '</div>' +
     '<div class="btn-row" style="margin-top:14px;"><button class="btn" id="lgRef" type="button">' + lgT('refresh') + '</button><button class="btn ghost" id="lgChg" type="button">' + lgT('change') + '</button></div>' +
-    '<p style="font-size:12px;opacity:.85;margin:14px 0 22px;">' + lgT('rules') + '</p>';
+    '<p style="font-size:12px;opacity:.85;margin:14px 0 8px;">' + lgT('rules') + '</p>' + lgTimesHtml() + '<div style="height:22px;"></div>';
   faDir(view);
   view.querySelectorAll('.diff-btn[data-t]').forEach(b => b.addEventListener('click', () => { LG.tab = b.dataset.t; renderLeague(); }));
   document.getElementById('lgChg').addEventListener('click', () => lgRenderJoin());
@@ -26112,6 +26118,72 @@ async function renderLeague() {
     const b = document.getElementById('lgBody'); if (b) b.textContent = lgT('offline');
   }
 }
+
+/* ================= BEST WINNING TIME for every game with a win counter =================
+   Watches the saved win counts. When a win is added, the time since the round began is the winning time.
+   The fastest one is kept in 'lg-times' (milliseconds) and also goes to the League. */
+const LGT = { cur: null, last: {}, lastResultAt: 0, hid: false, seen: null };
+document.addEventListener('visibilitychange', () => { if (document.hidden) LGT.hid = true; });
+function lgtPoll() {
+  const now = Date.now();
+  if (!LGT.cur || LGT.cur.id !== currentGameId) { LGT.cur = { id: currentGameId, t: now }; LGT.hid = false; }
+  const times = safeGet('lg-times', {}) || {};
+  let changed = false, any = false;
+  SCORE_SOURCES.forEach(src => {
+    if (src.fields.some(f => f.k === 'bestTimeMs')) return;                    // puzzles already keep their own best time
+    if (!src.fields.some(f => f.k === 'wins')) return;
+    if (src.key === 'ck-stats') return;                                        // total of the checkers variants
+    const st = lgStats(src.key), w = st ? (st.wins | 0) : 0;
+    if (LGT.seen === null || !(src.key in LGT.last)) { LGT.last[src.key] = w; return; }
+    if (w > LGT.last[src.key]) {
+      any = true;
+      const start = Math.max(LGT.cur.t, LGT.lastResultAt), el = now - start;
+      if (!LGT.hid && el >= 10000 && el <= 10800000 && (!times[src.key] || el < times[src.key])) { times[src.key] = el; changed = true; }
+    }
+    LGT.last[src.key] = w;
+  });
+  LGT.seen = true;
+  if (any) { LGT.lastResultAt = now; LGT.hid = false; }
+  if (changed) safeSet('lg-times', times);
+}
+setInterval(() => { try { lgtPoll(); } catch (e) {} }, 1000);
+function lgTimesHtml() {
+  const times = safeGet('lg-times', {}) || {}, rows = [];
+  SCORE_SOURCES.forEach(src => { if (times[src.key]) rows.push('<div style="display:flex;justify-content:space-between;padding:4px 2px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;"><span>' + btEsc(src.name) + '</span><b>' + formatScoreClock(times[src.key]) + '</b></div>'); });
+  return rows.length ? '<h3 class="hub-section-title" style="margin-top:18px;">' + lgT('times') + '</h3>' + rows.join('') : '';
+}
+
+/* ================= BATTLES & TOURNAMENTS for every game with wins and losses =================
+   The game itself is the opponent (set its own difficulty inside the game). A result is read from the saved stats. */
+const BT_GEN = {
+  blackjack: ['bj-stats'], othello: ['oth-stats'], snakesladders: ['snl-stats'], backgammon: ['bg-stats'],
+  ludo: ['ludo-stats'], ludo6: ['ludo6-stats'], billiards: ['bil-stats'], cards4: ['cards4-stats'],
+  courtpiece: ['cp-stats'], basra: ['basra-stats'], baloot: ['baloot-stats'], dominoes: ['dominoes-stats'],
+  uno: ['un-stats'], monopoly: ['mp-stats'], munch: ['munch-stats'], darts: ['dt-stats'],
+  airhockey: ['ah-stats'], carrom: ['crm-stats']
+};
+function btGenTotals(game) {
+  const t = { w: 0, l: 0, d: 0 };
+  (BT_GEN[game] || []).forEach(k => {
+    const s = lgStats(k) || {};
+    t.w += (s.wins != null ? s.wins : s.you) | 0;
+    t.l += (s.losses != null ? s.losses : (s.opp != null ? s.opp : s.ai)) | 0;
+    t.d += (s.draws != null ? s.draws : s.pushes) | 0;
+  });
+  return t;
+}
+function btGenName(id) { const g = GAMES.find(x => x.id === id); return g ? g.name : id; }
+function btGenPoll(s) {
+  if (!btSnap || !btSnap.gen) return;
+  const n = btGenTotals(s.game), b = btSnap;
+  if (n.w < b.w || n.l < b.l || n.d < b.d) { btSnap = { game: s.game, gen: true, w: n.w, l: n.l, d: n.d }; return; }   // stats were reset
+  let res = null;
+  if (n.w > b.w) { res = 'win'; b.w++; } else if (n.l > b.l) { res = 'loss'; b.l++; } else if (n.d > b.d) { res = 'draw'; b.d++; }
+  if (res && btPhase === 'playing') { btPhase = 'ended'; btHandleResult(res); }
+  else if (res) { btSnap = { game: s.game, gen: true, w: n.w, l: n.l, d: n.d }; }
+}
+Object.keys(BT_GEN).forEach(id => { BT.gameLabel[id] = btGenName(id); });
+
 if (lgNick()) setTimeout(lgStart, 3000);
 
 

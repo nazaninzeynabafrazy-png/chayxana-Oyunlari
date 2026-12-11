@@ -2483,6 +2483,7 @@ const GAMES = [
   {id:'carrom', name:'Carrom', status:'Fully playable', notes:'Flick the striker to pocket your coins and the queen \u2014 vs the computer (Easy / Medium / Hard) or 2 players on one tablet', playable:true, category:'recreational'},
   {id:'snakearena', name:'Snake Arena', status:'Fully playable', notes:'An io-style snake arena \u2014 eat pellets, boost, trap the computer snakes and reach length 100', playable:true, category:'party'},
   {id:'battles', name:'Battles & Tournaments', status:'Playable vs AI', notes:'Best-of-3 battles and 8-player tournaments against AI opponents. Win gems, trophies and rank.', playable:true, category:'stats'},
+  {id:'league', name:'League', status:'Online', notes:'Online league for 20 players: weekly, monthly, seasonal and yearly tables. Nickname only.', playable:true, category:'stats'},
   {id:'allscores', name:'All Games Score', status:'Fully playable', notes:'A live scoreboard summarizing your record across every game', playable:true, category:'stats'},
 ];
 
@@ -2529,6 +2530,7 @@ const GAME_ACCENTS = {
   chesslessons:   '#C9A14A',
   gemstats:       '#E6C97A',
   battles:        '#C9694A',
+  league:         '#D9B36C',
   checkers:       '#D9574A',
   snakesladders:  '#4CAE7A',
   backgammon:     '#C9A14A',
@@ -5262,12 +5264,13 @@ const FA = {
   'Jigsaw': 'پازل جیگسا', '4-Player Cards': 'ورق چهار نفره', 'Court Piece': 'حکم', 'Basra': 'بازی یازده', 'Baloot': 'بلوت', 'Dominoes': 'دومینو',
   'Blackjack': 'بلک‌جک', 'Mahjong Solitaire': 'ماهجونگ تک‌نفره', 'Uno': 'اونو', 'Cross Math': 'ریاضی متقاطع',
   'Sudoku': 'سودوکو', 'Water Sort': 'مرتب‌سازی آب', 'Jenga Boom': 'جنگا بوم', 'Block Clear': 'پاک‌کردن بلوک',
-  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Air Hockey': 'ایرهاکی', 'Labyrinth': 'هزارتو', 'Carrom': 'کاروم', 'Snake Arena': 'میدان مار', 'All Games Score': 'امتیاز همهٔ بازی‌ها', 'Install app': 'نصب برنامه', 'Install': 'نصب', 'Battles & Tournaments': 'نبردها و مسابقات'
+  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Air Hockey': 'ایرهاکی', 'Labyrinth': 'هزارتو', 'League': 'لیگ', 'Carrom': 'کاروم', 'Snake Arena': 'میدان مار', 'All Games Score': 'امتیاز همهٔ بازی‌ها', 'Install app': 'نصب برنامه', 'Install': 'نصب', 'Battles & Tournaments': 'نبردها و مسابقات'
 };
 const FA_NOTES = {
   chess: 'شطرنج استاندارد، به‌همراه شطرنج تیمورلنگ (کامل و ساده) و شطرنج دوتایی',
   gemstats: 'موجودی جواهر، درآمد و منبع آن‌ها',
   battles: 'نبردهای سه‌دوری و مسابقات هشت‌نفره با حریف هوش مصنوعی؛ جواهر، جام و رتبه بگیرید',
+  league: 'لیگ آنلاین بیست‌نفره: جدول هفتگی، ماهانه، فصلی و سالانه؛ فقط با نام مستعار',
   chesslessons: 'برد، باخت و مساوی‌های شما در همهٔ قوانین شطرنج، با کتابخانهٔ آموزش در پایین',
   othello: 'ریورسی کلاسیک — مهره‌های حریف را محاصره و برگردانید، ٥ سطح رایانه، حالت دونفره، راهنما و برگشت',
   checkers: '١٦ مجموعه قانون منطقه‌ای، ١٠ سطح هوش مصنوعی، حالت دو نفره، راهنما، ٧ تم، نمای دوبعدی/سه‌بعدی، ذخیرهٔ خودکار',
@@ -6606,12 +6609,13 @@ const AZB = {
   'Jigsaw': 'جیگساو پازل', '4-Player Cards': 'دؤرد نفرلیک کاغیذ اویونو', 'Court Piece': 'حکم', 'Basra': '١١ اویونو', 'Baloot': 'بلوت', 'Dominoes': 'دومینو',
   'Blackjack': 'بلک‌جک', 'Mahjong Solitaire': 'تک نفرلیک ماهجونگ', 'Uno': 'اونو', 'Cross Math': 'ساییم تاپماجاسی',
   'Sudoku': 'سودوکو', 'Water Sort': 'سو سیرالاما', 'Jenga Boom': 'جنگا بوم', 'Block Clear': 'بلوک تمیزلمه',
-  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Air Hockey': 'ائیر خوکئی', 'Labyrinth': 'لابیرنت', 'Carrom': 'کاروم', 'Snake Arena': 'ایلان آرناسی', 'All Games Score': 'بوتون اویونلارین حسابی', 'Install app': 'ائپی قورماق', 'Install': 'قور', 'Battles & Tournaments': 'ساواشلار و تورنیرلر'
+  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Air Hockey': 'ائیر خوکئی', 'Labyrinth': 'لابیرنت', 'League': 'لیقا', 'Carrom': 'کاروم', 'Snake Arena': 'ایلان آرناسی', 'All Games Score': 'بوتون اویونلارین حسابی', 'Install app': 'ائپی قورماق', 'Install': 'قور', 'Battles & Tournaments': 'ساواشلار و تورنیرلر'
 };
 const AZB_NOTES = {
   chess: 'استاندارد شطرنج، تیمورلنگ شطرنجی (تام و ساده) و ایکی‌قات شطرنج وارییانتلاری',
   gemstats: 'جواهر موجودو، قازانجین و نه‌دن گلدیگی',
   battles: 'سونی اینتئللکت رقیبلرله اوچ اویونلوق ساواشلار و سکّیز نفرلیک تورنیرلر؛ جواهر، قدح و رتبه قازانین',
+  league: '۲۰ نفرلیک آنلاین لیقا: هفتهلیک، آیلیق، فصیللیک و ایللیک؛ یالنیز تخلّصله',
   chesslessons: 'بوتون شطرنج قایدالاریندا اودوشلارین، اوتولمالارین و بَرابَرلیکلرین، آلتدا اؤیرنمه کتابخاناسی ایله',
   checkers: '١٦ بؤلگه قایداسی، ١٠ یئرلی هوش سویه‌سی، ایکی نفرلیک حالت، کؤمکچی، ٧ تم، ایکی‌اؤلچولو/اوچ‌اؤلچولو گؤرونوش، اؤزونه‌ساخلاما',
   snakesladders: 'زار آت، نردوانلا قالخ، ایلانلاردان قاچ و ١٠٠-ه چات',
@@ -7758,6 +7762,7 @@ function openGame(id) {
       else if (id === 'chesslessons') renderChessLessons();
       else if (id === 'gemstats') renderGemStats();
       else if (id === 'battles') renderBattles();
+      else if (id === 'league') renderLeague();
       else if (id === 'wallettest') renderWalletTest();
       else if (id === 'walletlive') renderWalletLive();
       else if (id === 'shop') renderShop();
@@ -25949,6 +25954,166 @@ function renderBattles() {
   });
 }
 setInterval(() => { try { btPoll(); } catch (e) {} }, 500);
+
+/* ================= LEAGUE (online: weekly, monthly, seasonal, yearly; groups of 20) =================
+   Nickname only. Duel games (wins/losses) give 3/1/0; score games give rank points inside the group.
+   Results are read from the stats this game already saves, so no game needed changing. */
+const LG = {
+  url: 'https://chayxana-birlik.chayxana-oyunlari.workers.dev',
+  types: ['weekly', 'monthly', 'seasonal', 'yearly'],
+  txt: {
+    en: { title: 'League', sub: 'Play against 19 other players. Weekly, monthly, seasonal and yearly tables. Nickname only: no password, no email.',
+      nick: 'Choose a nickname (3-16 letters or digits)', join: 'Join the league', change: 'Change nickname', refresh: 'Refresh',
+      weekly: 'Weekly', monthly: 'Monthly', seasonal: 'Seasonal', yearly: 'Yearly', group: 'Group', period: 'Period',
+      pos: '#', player: 'Player', duel: 'Duels', rank: 'Rank', total: 'Total', you: 'you',
+      rules: 'Duel games: win 3, draw 1, loss 0. Score games: rank points inside your group (1st = 20 ... 20th = 1). Total = all points added.',
+      loading: 'Loading...', offline: 'Cannot reach the league server. Check your internet and try again.',
+      taken: 'This nickname is already taken. Try another.', bad: 'Use 3-16 letters, digits, space, - or _.', empty: 'No players yet.' },
+    fa: { title: 'لیگ', sub: 'با ۱۹ بازیکن دیگر رقابت کن. جدول هفتگی، ماهانه، فصلی و سالانه. فقط یک نام مستعار: بدون رمز و ایمیل.',
+      nick: 'یک نام مستعار انتخاب کن (۳ تا ۱۶ حرف یا رقم)', join: 'ورود به لیگ', change: 'تغییر نام مستعار', refresh: 'تازه‌سازی',
+      weekly: 'هفتگی', monthly: 'ماهانه', seasonal: 'فصلی', yearly: 'سالانه', group: 'گروه', period: 'دوره',
+      pos: '#', player: 'بازیکن', duel: 'دوئل', rank: 'رتبه', total: 'جمع', you: 'شما',
+      rules: 'بازی‌های دونفره: برد ۳، مساوی ۱، باخت ۰. بازی‌های امتیازی: امتیاز رتبه در گروه شما (اول = ۲۰ ... بیستم = ۱). جمع = همهٔ امتیازها.',
+      loading: 'در حال بارگیری...', offline: 'به سرور لیگ وصل نشد. اینترنت را بررسی کن و دوباره امتحان کن.',
+      taken: 'این نام مستعار قبلاً گرفته شده. نام دیگری امتحان کن.', bad: 'از ۳ تا ۱۶ حرف، رقم، فاصله، - یا _ استفاده کن.', empty: 'هنوز بازیکنی نیست.' },
+    azb: { title: 'لیقا', sub: '۱۹ باشقا اویونچو ایله یاریش. هفتهلیک، آیلیق، فصیللیک و ایللیک جدول‌لر. یالنیز تخلّص: پارول و ایمیل یوخ.',
+      nick: 'بیر تخلّص سئچ (۳ دن ۱۶ یا قدر حرف یا رقم)', join: 'لیقایا قوشول', change: 'تخلّصو دَیشدیر', refresh: 'یئنیله',
+      weekly: 'هفتهلیک', monthly: 'آیلیق', seasonal: 'فصیللیک', yearly: 'ایللیک', group: 'قروپ', period: 'دؤوره',
+      pos: '#', player: 'اویونچو', duel: 'دوئل', rank: 'رتبه', total: 'جَم', you: 'سن',
+      rules: 'ایکی نفرلیک اویونلار: اوتما ۳، بَرابَر ۱، اوتولما ۰. نتیجه اویونلاری: قروپوندا رتبه بالی (۱-جی = ۲۰ ... ۲۰-جی = ۱). جَم = بوتون بال‌لار.',
+      loading: 'یوکلنیر...', offline: 'لیقا سروری ایله باغلانتی یوخدور. اینترنتی یوخلا و یئنیدن سیناقدان کئچیر.',
+      taken: 'بو تخلّص آرتیق توتولوب. باشقاسینی سین.', bad: '۳ دن ۱۶ یا قدر حرف، رقم، بوشلوق، - یا _ ایشلت.', empty: 'هله اویونچو یوخدور.' }
+  },
+  tab: 'weekly', timer: null, busy: false
+};
+function lgT(k) { const t = LG.txt[APP_LANG] || LG.txt.en; return t[k] != null ? t[k] : LG.txt.en[k]; }
+function lgPid() {
+  let p = safeGet('lg-pid', null);
+  if (typeof p !== 'string' || !/^[A-Za-z0-9]{16,64}$/.test(p)) {
+    const a = new Uint8Array(24); (window.crypto || window.msCrypto).getRandomValues(a);
+    const cs = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    p = Array.from(a, x => cs[x % cs.length]).join(''); safeSet('lg-pid', p);
+  }
+  return p;
+}
+function lgNick() { const n = safeGet('lg-nick', ''); return typeof n === 'string' ? n : ''; }
+function lgPost(path, body) {
+  return fetch(LG.url + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .then(r => r.json().then(j => ({ status: r.status, j })));
+}
+function lgStats(key) { try { const s = JSON.parse(localStorage.getItem(key)); return s && typeof s === 'object' ? s : null; } catch (e) { return null; } }
+/* what the league reads from this device's saved stats */
+function lgScan() {
+  const duel = {}, score = {};
+  SCORE_SOURCES.forEach(src => {
+    const ks = src.fields.map(f => f.k), st = lgStats(src.key);
+    if (ks.includes('wins') && ks.includes('losses') && src.key !== 'ck-stats') {   // ck-stats is the total of the variants: skip it
+      duel[src.key] = { w: st ? (st.wins | 0) : 0, l: st ? (st.losses | 0) : 0, d: st ? (st.draws | 0) : 0 };
+    }
+    if (st) {
+      const id = src.key.replace('-stats', '');
+      if (ks.includes('best') && (st.best | 0) > 0) score[id + '_b'] = { v: st.best, lower: false };
+      if (ks.includes('bestTimed') && (st.bestTimed | 0) > 0) score[id + '_bt'] = { v: st.bestTimed, lower: false };
+      if (ks.includes('bestTimeMs') && (st.bestTimeMs | 0) > 0) score[id + '_tm'] = { v: Math.round(st.bestTimeMs / 1000), lower: true };
+    }
+  });
+  return { duel, score };
+}
+function lgBaseline() { safeSet('lg-base', lgScan().duel); safeSet('lg-sent', {}); }
+async function lgSync() {
+  if (!lgNick() || LG.busy || (typeof navigator !== 'undefined' && navigator.onLine === false)) return;
+  LG.busy = true;
+  try {
+    const pid = lgPid(), now = lgScan(), base = safeGet('lg-base', null) || {}, sent = safeGet('lg-sent', {}) || {};
+    for (const key of Object.keys(now.duel)) {
+      const c = now.duel[key], b = base[key] || { w: 0, l: 0, d: 0 };
+      const dw = c.w - b.w, dl = c.l - b.l, dd = c.d - b.d;
+      if (dw < 0 || dl < 0 || dd < 0) { base[key] = c; continue; }                // stats were reset on this device
+      const jobs = [['win', dw], ['draw', dd], ['loss', dl]];
+      let ok = true;
+      for (const [res, n] of jobs) {
+        if (n <= 0) continue;
+        const r = await lgPost('/result', { pid, game: key.replace('-stats', '').slice(0, 24), kind: 'duel', result: res, count: Math.min(n, 50) });
+        if (r.status === 404) { ok = false; break; }
+        if (r.status !== 200) { ok = false; break; }
+      }
+      if (ok) base[key] = c;
+    }
+    safeSet('lg-base', base);
+    for (const id of Object.keys(now.score)) {
+      const s = now.score[id];
+      if (sent[id] === s.v) continue;
+      const r = await lgPost('/result', { pid, game: id.slice(0, 24), kind: 'score', score: s.v, lower: s.lower });
+      if (r.status === 200) sent[id] = s.v;
+    }
+    safeSet('lg-sent', sent);
+  } catch (e) { /* offline or server busy: try again later */ }
+  LG.busy = false;
+}
+function lgStart() {
+  if (LG.timer) return;
+  LG.timer = setInterval(() => { if (!document.hidden) lgSync(); }, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) lgSync(); });
+}
+async function lgJoin(nick) {
+  const r = await lgPost('/join', { pid: lgPid(), nick });
+  if (r.status === 409) return 'taken';
+  if (r.status !== 200 || !r.j || !r.j.ok) return r.status === 400 ? 'bad' : 'offline';
+  const first = !lgNick();
+  safeSet('lg-nick', r.j.nick);
+  if (first) lgBaseline();                  // games played before joining are not counted
+  lgStart(); lgSync();
+  return 'ok';
+}
+function lgRenderJoin(msg) {
+  view.innerHTML = '<h2 class="game-title">🏅 ' + lgT('title') + '</h2><p class="game-sub">' + lgT('sub') + '</p>' +
+    '<p style="margin:14px 0 6px;font-size:14px;">' + lgT('nick') + '</p>' +
+    '<input id="lgNick" type="text" maxlength="16" autocomplete="off" value="' + btEsc(lgNick()) + '" style="width:100%;padding:11px;border-radius:8px;background:#12332a;color:inherit;border:1px solid rgba(255,255,255,.25);font-size:16px;">' +
+    '<p id="lgMsg" style="color:#ff9a8a;min-height:20px;font-size:13px;margin:8px 0;">' + (msg ? lgT(msg) : '') + '</p>' +
+    '<div class="btn-row"><button class="btn" id="lgGo" type="button">' + lgT('join') + '</button></div>' +
+    '<p style="font-size:12px;opacity:.85;margin-top:16px;">' + lgT('rules') + '</p>';
+  faDir(view);
+  const go = document.getElementById('lgGo'), inp = document.getElementById('lgNick');
+  const submit = async () => {
+    const n = inp.value.trim();
+    if (!/^[\p{L}\p{N}_ -]{3,16}$/u.test(n)) { document.getElementById('lgMsg').textContent = lgT('bad'); return; }
+    go.disabled = true; document.getElementById('lgMsg').textContent = lgT('loading');
+    const res = await lgJoin(n).catch(() => 'offline');
+    if (res === 'ok') renderLeague(); else { go.disabled = false; document.getElementById('lgMsg').textContent = lgT(res); }
+  };
+  go.addEventListener('click', submit);
+  inp.addEventListener('keypress', e => { if (e.key === 'Enter') submit(); });
+}
+async function renderLeague() {
+  if (!lgNick()) { lgRenderJoin(); return; }
+  lgStart();
+  const tabs = LG.types.map(t => '<button class="diff-btn' + (t === LG.tab ? ' active' : '') + '" data-t="' + t + '" style="flex:1 1 auto;">' + lgT(t) + '</button>').join('');
+  view.innerHTML = '<h2 class="game-title">🏅 ' + lgT('title') + ' · ' + btEsc(lgNick()) + '</h2>' +
+    '<div class="ch-tier-row" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;">' + tabs + '</div>' +
+    '<div id="lgBody" style="min-height:120px;">' + lgT('loading') + '</div>' +
+    '<div class="btn-row" style="margin-top:14px;"><button class="btn" id="lgRef" type="button">' + lgT('refresh') + '</button><button class="btn ghost" id="lgChg" type="button">' + lgT('change') + '</button></div>' +
+    '<p style="font-size:12px;opacity:.85;margin:14px 0 22px;">' + lgT('rules') + '</p>';
+  faDir(view);
+  view.querySelectorAll('.diff-btn[data-t]').forEach(b => b.addEventListener('click', () => { LG.tab = b.dataset.t; renderLeague(); }));
+  document.getElementById('lgChg').addEventListener('click', () => lgRenderJoin());
+  document.getElementById('lgRef').addEventListener('click', () => renderLeague());
+  const body = document.getElementById('lgBody'), tab = LG.tab;
+  try {
+    await lgSync();
+    const r = await fetch(LG.url + '/table?type=' + tab + '&pid=' + lgPid(), { cache: 'no-store' });
+    const j = await r.json();
+    if (!document.getElementById('lgBody') || LG.tab !== tab) return;
+    if (r.status === 404) { const jr = await lgJoin(lgNick()); if (jr === 'ok') return renderLeague(); throw new Error('join'); }
+    if (!r.ok) throw new Error('bad');
+    const rows = (j.players || []).map(p => '<tr' + (p.me ? ' style="background:rgba(217,179,108,.22);font-weight:700;"' : '') + '><td>' + p.pos + '</td><td style="text-align:start;">' + btEsc(p.nick) + (p.me ? ' (' + lgT('you') + ')' : '') + '</td><td>' + p.duel + '</td><td>' + p.rank + '</td><td><b>' + p.total + '</b></td></tr>').join('');
+    body.innerHTML = '<div style="font-size:13px;opacity:.85;margin-bottom:6px;">' + lgT('group') + ' ' + j.group + ' · ' + lgT('period') + ' ' + btEsc(j.period) + '</div>' +
+      '<table style="width:100%;border-collapse:collapse;text-align:center;font-size:14px;"><thead><tr style="opacity:.8;"><th>' + lgT('pos') + '</th><th style="text-align:start;">' + lgT('player') + '</th><th>' + lgT('duel') + '</th><th>' + lgT('rank') + '</th><th>' + lgT('total') + '</th></tr></thead><tbody>' + (rows || '<tr><td colspan="5">' + lgT('empty') + '</td></tr>') + '</tbody></table>';
+  } catch (e) {
+    const b = document.getElementById('lgBody'); if (b) b.textContent = lgT('offline');
+  }
+}
+if (lgNick()) setTimeout(lgStart, 3000);
+
 
 setTimeout(() => { try { renderPieceStylePicker(); } catch (e) {} }, 0);   // draw the style buttons again once the language tables exist
 </script>

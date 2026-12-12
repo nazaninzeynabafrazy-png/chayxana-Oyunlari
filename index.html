@@ -25928,6 +25928,7 @@ function renderBattles() {
   view.innerHTML = `
     <h2 class="game-title">Battles &amp; Tournaments</h2>
     <p class="game-sub">Play a best-of-3 battle or an 8-player tournament against AI opponents. Free to enter. Win gems, trophies and rank.</p>
+    <div class="btn-row" style="margin:6px 0;"><button class="btn ghost" id="btProf" type="button">${pfT('myProfile')}</button></div>
     <div style="margin:12px 0;padding:12px;border-radius:10px;background:rgba(255,255,255,.07);">
       <div style="display:flex;justify-content:space-between;font-size:15px;"><b>🎖️ ${rk.name}</b><span>${st.pts} points</span></div>
       <div style="height:8px;border-radius:5px;background:rgba(255,255,255,.12);margin:8px 0;"><div style="height:8px;border-radius:5px;width:${pct}%;background:var(--brass-light,#d9b36c);"></div></div>
@@ -25950,6 +25951,7 @@ function renderBattles() {
     if (g === 'mode') btUiMode = v; else if (g === 'game') btUiGame = v; else btUiLevel = v;
     renderBattles();
   }));
+  const bpf = document.getElementById('btProf'); if (bpf) bpf.addEventListener('click', () => { PF.tab = 'battles'; openGame('profile'); });
   const gsel = document.getElementById('btGame'); if (gsel) gsel.addEventListener('change', () => { btUiGame = gsel.value; renderBattles(); });
   const vsel = document.getElementById('btVariant'); if (vsel) vsel.addEventListener('change', () => { btUiVariant = vsel.value; });
   document.getElementById('btStart').addEventListener('click', () => {
@@ -26144,12 +26146,11 @@ async function renderLeague() {
   view.innerHTML = '<h2 class="game-title">🏅 ' + lgT('title') + ' · ' + btEsc(lgNick()) + '</h2>' +
     '<div class="ch-tier-row" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;">' + tabs + '</div>' +
     '<div id="lgBody" style="min-height:120px;">' + lgT('loading') + '</div><div id="lgMine"></div>' +
-    '<div class="btn-row" style="margin-top:14px;"><button class="btn" id="lgRef" type="button">' + lgT('refresh') + '</button><button class="btn ghost" id="lgChg" type="button">' + lgT('change') + '</button><button class="btn ghost" id="lgProf" type="button">' + pfT('title') + '</button></div>' +
+    '<div class="btn-row" style="margin-top:14px;"><button class="btn" id="lgRef" type="button">' + lgT('refresh') + '</button><button class="btn ghost" id="lgChg" type="button">' + lgT('change') + '</button></div>' +
     '<p style="font-size:12px;opacity:.85;margin:14px 0 8px;">' + lgT('rules') + '</p>' + lgTimesHtml() + '<div style="height:22px;"></div>';
   faDir(view);
   view.querySelectorAll('.diff-btn[data-t]').forEach(b => b.addEventListener('click', () => { LG.tab = b.dataset.t; renderLeague(); }));
   document.getElementById('lgChg').addEventListener('click', () => lgRenderJoin());
-  document.getElementById('lgProf').addEventListener('click', () => openGame('profile'));
   document.getElementById('lgRef').addEventListener('click', () => renderLeague());
   const body = document.getElementById('lgBody'), tab = LG.tab;
   try {
@@ -26243,17 +26244,17 @@ const PF = {
     en: { title: 'Profile', player: 'Player', gems: 'Gems', time: 'Total time', cups: 'Total cups', games: 'Games', ach: 'Achievements', stats: 'Statistics', set: 'Settings',
       min: 'min', noGames: 'No games played yet. Play a game and come back.', cup: 'cup', best: 'Best time', wins: 'Wins', losses: 'Losses', draws: 'Draws',
       totalWins: 'Total wins', totalLosses: 'Total losses', totalDraws: 'Total draws', battles: 'Battles won / lost', tours: 'Tournaments won / played', gamesPlayed: 'Games played', times: 'Best winning times saved',
-      edit: 'Change picture and name', avatar: 'Choose your picture', name: 'Display name', save: 'Save', saved: 'Saved', league: 'Open League', private: 'Only you can see this profile.', nameHint: 'Your League nickname is changed inside the League.',
+      battles: 'Battles', rankLbl: 'Rank', recent: 'Recent battles and tournaments', noHist: 'No battles or tournaments yet.', startB: 'Start a battle or tournament', myProfile: 'My profile', won: 'Won', edit: 'Change picture and name', avatar: 'Choose your picture', name: 'Display name', save: 'Save', saved: 'Saved', league: 'Open League', private: 'Only you can see this profile.', nameHint: 'Your League nickname is changed inside the League.',
       a1: 'First win', a2: '10 wins', a3: '50 wins', a4: 'First cup', a5: '5 cups', a6: '100 gems earned', a7: 'One hour of play', a8: 'Joined the League', a9: '10 different games played' },
     fa: { title: 'پروفایل', player: 'بازیکن', gems: 'جواهر', time: 'کل زمان', cups: 'کل جام‌ها', games: 'بازی‌ها', ach: 'دستاوردها', stats: 'آمار', set: 'تنظیمات',
       min: 'دقیقه', noGames: 'هنوز بازی‌ای انجام نشده. یک بازی کن و برگرد.', cup: 'جام', best: 'بهترین زمان', wins: 'برد', losses: 'باخت', draws: 'مساوی',
       totalWins: 'کل بردها', totalLosses: 'کل باخت‌ها', totalDraws: 'کل مساوی‌ها', battles: 'نبردهای برده / باخته', tours: 'مسابقه‌های برده / انجام‌شده', gamesPlayed: 'بازی‌های انجام‌شده', times: 'بهترین زمان‌های برد ذخیره‌شده',
-      edit: 'تغییر تصویر و نام', avatar: 'تصویر خود را انتخاب کن', name: 'نام نمایشی', save: 'ذخیره', saved: 'ذخیره شد', league: 'باز کردن لیگ', private: 'فقط خودت این پروفایل را می‌بینی.', nameHint: 'نام مستعار لیگ داخل خود لیگ تغییر می‌کند.',
+      battles: 'نبردها', rankLbl: 'رتبه', recent: 'نبردها و مسابقه‌های اخیر', noHist: 'هنوز نبرد یا مسابقه‌ای نیست.', startB: 'شروع نبرد یا مسابقه', myProfile: 'پروفایل من', won: 'برد', edit: 'تغییر تصویر و نام', avatar: 'تصویر خود را انتخاب کن', name: 'نام نمایشی', save: 'ذخیره', saved: 'ذخیره شد', league: 'باز کردن لیگ', private: 'فقط خودت این پروفایل را می‌بینی.', nameHint: 'نام مستعار لیگ داخل خود لیگ تغییر می‌کند.',
       a1: 'اولین برد', a2: '۱۰ برد', a3: '۵۰ برد', a4: 'اولین جام', a5: '۵ جام', a6: '۱۰۰ جواهر کسب‌شده', a7: 'یک ساعت بازی', a8: 'عضو لیگ شدی', a9: '۱۰ بازی مختلف انجام شد' },
     azb: { title: 'پروفایل', player: 'اویونچو', gems: 'جواهر', time: 'بوتون زامان', cups: 'بوتون کوبوک‌لار', games: 'اویونلار', ach: 'قازانج‌لار', stats: 'آمار', set: 'تنظیملر',
       min: 'دقیقه', noGames: 'هله اویون اوینانماییب. بیر اویون اوینا و قایت.', cup: 'کوبوک', best: 'ان یاخشی زامان', wins: 'اوتما', losses: 'اوتولما', draws: 'بَرابَر',
       totalWins: 'بوتون اوتمالار', totalLosses: 'بوتون اوتولمالار', totalDraws: 'بوتون بَرابَرلیک‌لر', battles: 'اوتولان / اوتان ساواشلار', tours: 'اوتولان / اوینانان تورنیرلر', gamesPlayed: 'اوینانان اویونلار', times: 'ساخلانان اوتما زامانلاری',
-      edit: 'شکل و آدی دَیشدیر', avatar: 'شکلینی سئچ', name: 'گؤستریلن آد', save: 'ساخلا', saved: 'ساخلاندی', league: 'لیقانی آچ', private: 'بو پروفایلی یالنیز سن گؤروسن.', nameHint: 'لیقا تخلّصو لیقانین ایچینده دَیشیر.',
+      battles: 'ساواشلار', rankLbl: 'رتبه', recent: 'سون ساواشلار و تورنیرلر', noHist: 'هله ساواش یا تورنیر یوخدور.', startB: 'ساواش یا تورنیر باشلات', myProfile: 'پروفایلیم', won: 'اوتما', edit: 'شکل و آدی دَیشدیر', avatar: 'شکلینی سئچ', name: 'گؤستریلن آد', save: 'ساخلا', saved: 'ساخلاندی', league: 'لیقانی آچ', private: 'بو پروفایلی یالنیز سن گؤروسن.', nameHint: 'لیقا تخلّصو لیقانین ایچینده دَیشیر.',
       a1: 'ایلک اوتما', a2: '۱۰ اوتما', a3: '۵۰ اوتما', a4: 'ایلک کوبوک', a5: '۵ کوبوک', a6: '۱۰۰ جواهر قازانیلدی', a7: 'بیر ساعات اویون', a8: 'لیقایا قوشولدون', a9: '۱۰ فرقلی اویون اوینانیب' }
   }
 };
@@ -26334,6 +26335,10 @@ function renderProfile() {
   let body = '';
   if (PF.tab === 'games') {
     body = games.map(x => '<div class="pf-row" data-id="' + x.g.id + '"><div class="pf-ic">' + (PF.icons[x.g.id] || '🎲') + '</div><div class="pf-nm">' + btEsc(trGameName(x.g)) + '</div><div class="pf-m">💎 ' + x.gems + ' &nbsp;⏱ ' + Math.round(x.sec / 60) + ' ' + pfT('min') + ' &nbsp;🏆 ' + x.cups + '</div></div>' + (PF.open === x.g.id ? '<div class="pf-det">' + pfRowDetail(x.g.id) + '</div>' : '')).join('') || '<p style="opacity:.85;">' + pfT('noGames') + '</p>';
+  } else if (PF.tab === 'battles') {
+    const rk = btRank(bt.pts), hist = (bt.hist || []).map(h => '<div class="pf-row" style="cursor:default;"><div class="pf-ic">' + (h.t === 'tour' ? '🏆' : '⚔️') + '</div><div class="pf-nm">' + btEsc(BT.gameLabel[h.g] || h.g) + '<div style="font-size:12px;font-weight:400;opacity:.75;">' + btEsc(h.d || '') + ' \u00b7 ' + btEsc((BT.levels[h.lv] || {}).label || '') + '</div></div><div class="pf-m">' + btEsc(h.r) + (h.gems ? ' \u00b7 💎 ' + h.gems : '') + '</div></div>').join('');
+    body = '<div class="pf-strip" style="margin:0 0 10px;"><div><b>🎖️ ' + rk.name + '</b><span>' + pfT('rankLbl') + ' \u00b7 ' + bt.pts + '</span></div><div><b>' + (bt.bw | 0) + '-' + (bt.bl | 0) + '</b><span>' + pfT('battles') + '</span></div><div><b>' + (bt.tw | 0) + '/' + (bt.tp | 0) + '</b><span>' + pfT('tours') + '</span></div></div>' +
+      '<div class="btn-row"><button class="btn" id="pfBattle" type="button">' + pfT('startB') + '</button></div><h3 class="hub-section-title" style="margin-top:12px;">' + pfT('recent') + '</h3>' + (hist || '<p style="opacity:.85;">' + pfT('noHist') + '</p>');
   } else if (PF.tab === 'ach') {
     const earned = Object.keys(gemLedger().earned || {}).reduce((a, k) => a + gemLedger().earned[k], 0);
     const list = [[tot.w >= 1, 'a1'], [tot.w >= 10, 'a2'], [tot.w >= 50, 'a3'], [cupsTotal >= 1, 'a4'], [cupsTotal >= 5, 'a5'], [earned >= 100, 'a6'], [totalSec >= 3600, 'a7'], [!!lgNick(), 'a8'], [games.length >= 10, 'a9']];
@@ -26348,10 +26353,11 @@ function renderProfile() {
   const tabBtn = (k, label) => '<button data-t="' + k + '" class="' + (PF.tab === k ? 'on' : '') + '">' + label + '</button>';
   view.innerHTML = '<div class="pf-card"><div class="pf-banner">🧩 🏆 🎱 ♟️ 🎲</div><div class="pf-who"><div class="pf-av"><span class="pf-crown">👑</span>' + av + '</div><div class="pf-ribbon">' + btEsc(name) + '</div></div>' +
     '<div class="pf-strip"><div><b>💎 ' + gemsGet() + '</b><span>' + pfT('gems') + '</span></div><div><b>⏱ ' + Math.round(totalSec / 60) + ' ' + pfT('min') + '</b><span>' + pfT('time') + '</span></div><div><b>🏆 ' + cupsTotal + '</b><span>' + pfT('cups') + '</span></div></div></div>' +
-    '<div class="pf-tabs">' + tabBtn('games', pfT('games')) + tabBtn('ach', pfT('ach')) + tabBtn('stats', pfT('stats')) + tabBtn('set', pfT('set')) + '</div><div id="pfBody">' + body + '</div><div style="height:22px;"></div>';
+    '<div class="pf-tabs">' + tabBtn('games', pfT('games')) + tabBtn('battles', pfT('battles')) + tabBtn('ach', pfT('ach')) + tabBtn('stats', pfT('stats')) + tabBtn('set', pfT('set')) + '</div><div id="pfBody">' + body + '</div><div style="height:22px;"></div>';
   faDir(view);
   view.querySelectorAll('.pf-tabs button').forEach(b => b.addEventListener('click', () => { PF.tab = b.dataset.t; renderProfile(); }));
   view.querySelectorAll('.pf-row[data-id]').forEach(r => r.addEventListener('click', () => { PF.open = PF.open === r.dataset.id ? null : r.dataset.id; renderProfile(); }));
+  const bb = document.getElementById('pfBattle'); if (bb) bb.addEventListener('click', () => openGame('battles'));
   const ed = document.getElementById('pfEdit'); if (ed) ed.addEventListener('click', profileShowDialog);
   const lg = document.getElementById('pfLeague'); if (lg) lg.addEventListener('click', () => openGame('league'));
 }

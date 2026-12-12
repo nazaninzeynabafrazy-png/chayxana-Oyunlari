@@ -67,6 +67,73 @@
       return GAMES.filter(function (g) { return g.playable && skip.indexOf(g.id) < 0; });
     };
 
+
+    /* 6. Profile: one Compete tab with Battles, Tournaments, League and Clan */
+    var PX = {
+      en: { compete: 'Compete', battles: 'Battles', tournaments: 'Tournaments', league: 'League', clan: 'Clan', open: 'Open', wl: 'Won - lost', won: 'Won / played', none: 'Nothing yet.', notJoined: 'Not in the league yet. Open the League to join.', noClan: 'You are not in a clan yet.', members: 'members', winsWeek: 'wins this week', loading: '...', offline: 'Cannot reach the server.', pts: 'pts' },
+      fa: { compete: 'رقابت', battles: 'نبردها', tournaments: 'مسابقه‌ها', league: 'لیگ', clan: 'قبیله', open: 'باز کن', wl: 'برد - باخت', won: 'برده / انجام‌شده', none: 'هنوز چیزی نیست.', notJoined: 'هنوز در لیگ نیستی. لیگ را باز کن و عضو شو.', noClan: 'هنوز در قبیله‌ای نیستی.', members: 'عضو', winsWeek: 'برد در این هفته', loading: '...', offline: 'به سرور وصل نشد.', pts: 'امتیاز' },
+      azb: { compete: 'یاریش', battles: 'ساواشلار', tournaments: 'تورنیرلر', league: 'لیقا', clan: 'قبیله', open: 'آچ', wl: 'اوتما - اوتولما', won: 'اوتولان / اوینانان', none: 'هله هئچ نه یوخدور.', notJoined: 'هله لیقادا دئییلسن. لیقانی آچ و قوشول.', noClan: 'هله بیر قبیله‌ده دئییلسن.', members: 'عضو', winsWeek: 'بو هفته اوتما', loading: '...', offline: 'سروره باغلانا بیلمدی.', pts: 'بال' }
+    };
+    var pfX = function (k) { var t = PX[APP_LANG] || PX.en; return t[k] != null ? t[k] : PX.en[k]; };
+    var cmpCard = function (id, icon, title, inner, game) {
+      return '<div class="pf-row" id="' + id + '" style="cursor:default;display:block;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><div class="pf-ic">' + icon + '</div><div class="pf-nm">' + title + '</div>' +
+        '<button class="pfOpen" data-g="' + game + '" type="button" style="border:0;border-radius:8px;background:#2b7cff;color:#fff;padding:7px 14px;font-size:13px;cursor:pointer;">' + pfX('open') + '</button></div>' +
+        '<div class="pfIn" style="font-size:13px;line-height:1.7;">' + inner + '</div></div>';
+    };
+    var cmpBody = function () {
+      var b = btState(), rk = btRank(b.pts), hist = b.hist || [];
+      var recent = function (kind) {
+        return hist.filter(function (h) { return h.t === kind; }).slice(0, 3).map(function (h) {
+          return '<div style="opacity:.85;">' + btEsc(BT.gameLabel[h.g] || h.g) + ' · ' + btEsc(h.r) + (h.gems ? ' · 💎 ' + h.gems : '') + ' · ' + btEsc(h.d || '') + '</div>';
+        }).join('') || '<div style="opacity:.7;">' + pfX('none') + '</div>';
+      };
+      return cmpCard('pfcB', '⚔️', pfX('battles'), '<b>🎖️ ' + rk.name + '</b> · ' + b.pts + ' · ' + pfX('wl') + ': <b>' + (b.bw | 0) + ' - ' + (b.bl | 0) + '</b>' + recent('battle'), 'battles') +
+        cmpCard('pfcT', '🏆', pfX('tournaments'), pfX('won') + ': <b>' + (b.tw | 0) + ' / ' + (b.tp | 0) + '</b> · 🏆 ' + (b.cups | 0) + recent('tour'), 'tournaments') +
+        cmpCard('pfcL', '🏅', pfX('league'), pfX('loading'), 'league') +
+        cmpCard('pfcC', '🛡️', pfX('clan'), pfX('loading'), 'clans');
+    };
+    var cmpLeague = function () {
+      var box = document.querySelector('#pfcL .pfIn'); if (!box) return;
+      if (!lgNick()) { box.textContent = pfX('notJoined'); return; }
+      Promise.all(LG.types.map(function (ty) {
+        return fetch(LG.url + '/table?type=' + ty + '&pid=' + lgPid(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+      })).then(function (res) {
+        var el = document.querySelector('#pfcL .pfIn'); if (!el) return;
+        var lines = res.map(function (j, i) {
+          if (!j || !j.players) return '';
+          var me = j.players.find(function (p) { return p.me; });
+          return me ? '<div>' + lgT(LG.types[i]) + ': <b>#' + me.pos + '</b> · ' + me.total + ' ' + pfX('pts') + '</div>' : '';
+        }).join('');
+        el.innerHTML = '<b>' + btEsc(lgNick()) + '</b>' + (lines || '<div style="opacity:.7;">' + pfX('offline') + '</div>');
+      });
+    };
+    var cmpClan = function () {
+      var box = document.querySelector('#pfcC .pfIn'); if (!box) return;
+      clanApi('me').then(function (me) {
+        var el = document.querySelector('#pfcC .pfIn'); if (!el) return;
+        if (!me) { el.textContent = pfX('offline'); return; }
+        if (me.clan) el.innerHTML = '<b>' + btEsc(me.clan.name) + '</b><div>' + me.clan.members + ' ' + pfX('members') + ' · ' + me.clan.wins + ' ' + pfX('winsWeek') + '</div>';
+        else el.textContent = pfX('noClan');
+      }).catch(function () { var el = document.querySelector('#pfcC .pfIn'); if (el) el.textContent = pfX('offline'); });
+    };
+    var rp = renderProfile;
+    renderProfile = function () {
+      if (PF.tab === 'battles') PF.tab = 'compete';
+      rp();
+      try {
+        var tb = view.querySelector('.pf-tabs button[data-t="battles"]');
+        if (tb) { tb.dataset.t = 'compete'; tb.textContent = pfX('compete'); if (PF.tab === 'compete') tb.classList.add('on'); }
+        if (PF.tab === 'compete') {
+          var body = document.getElementById('pfBody');
+          if (body) {
+            body.innerHTML = cmpBody();
+            body.querySelectorAll('.pfOpen').forEach(function (b) { b.addEventListener('click', function () { openGame(b.dataset.g); }); });
+            cmpLeague(); cmpClan();
+          }
+        }
+      } catch (e) {}
+    };
+
     if (typeof backLink !== 'undefined' && !backLink.classList.contains('show')) renderHub();
   } catch (e) { console.error('extras.js', e); }
 })();

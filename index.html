@@ -2484,6 +2484,7 @@ const GAMES = [
   {id:'snakearena', name:'Snake Arena', status:'Fully playable', notes:'An io-style snake arena \u2014 eat pellets, boost, trap the computer snakes and reach length 100', playable:true, category:'party'},
   {id:'battles', name:'Battles & Tournaments', status:'Playable vs AI', notes:'Best-of-3 battles and 8-player tournaments against AI opponents. Win gems, trophies and rank.', playable:true, category:'stats'},
   {id:'league', name:'League', status:'Online', notes:'Online league for 20 players: weekly, monthly, seasonal and yearly tables. Nickname only.', playable:true, category:'stats'},
+  {id:'profile', name:'Profile', status:'Fully playable', notes:'Your picture, gems, play time and cups, with one line for every game you played', playable:true, category:'stats'},
   {id:'allscores', name:'All Games Score', status:'Fully playable', notes:'A live scoreboard summarizing your record across every game', playable:true, category:'stats'},
 ];
 
@@ -2531,6 +2532,7 @@ const GAME_ACCENTS = {
   gemstats:       '#E6C97A',
   battles:        '#C9694A',
   league:         '#D9B36C',
+  profile:        '#4A8FE7',
   checkers:       '#D9574A',
   snakesladders:  '#4CAE7A',
   backgammon:     '#C9A14A',
@@ -5264,13 +5266,14 @@ const FA = {
   'Jigsaw': 'پازل جیگسا', '4-Player Cards': 'ورق چهار نفره', 'Court Piece': 'حکم', 'Basra': 'بازی یازده', 'Baloot': 'بلوت', 'Dominoes': 'دومینو',
   'Blackjack': 'بلک‌جک', 'Mahjong Solitaire': 'ماهجونگ تک‌نفره', 'Uno': 'اونو', 'Cross Math': 'ریاضی متقاطع',
   'Sudoku': 'سودوکو', 'Water Sort': 'مرتب‌سازی آب', 'Jenga Boom': 'جنگا بوم', 'Block Clear': 'پاک‌کردن بلوک',
-  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Air Hockey': 'ایرهاکی', 'Labyrinth': 'هزارتو', 'League': 'لیگ', 'Carrom': 'کاروم', 'Snake Arena': 'میدان مار', 'All Games Score': 'امتیاز همهٔ بازی‌ها', 'Install app': 'نصب برنامه', 'Install': 'نصب', 'Battles & Tournaments': 'نبردها و مسابقات'
+  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Air Hockey': 'ایرهاکی', 'Labyrinth': 'هزارتو', 'Profile': 'پروفایل', 'League': 'لیگ', 'Carrom': 'کاروم', 'Snake Arena': 'میدان مار', 'All Games Score': 'امتیاز همهٔ بازی‌ها', 'Install app': 'نصب برنامه', 'Install': 'نصب', 'Battles & Tournaments': 'نبردها و مسابقات'
 };
 const FA_NOTES = {
   chess: 'شطرنج استاندارد، به‌همراه شطرنج تیمورلنگ (کامل و ساده) و شطرنج دوتایی',
   gemstats: 'موجودی جواهر، درآمد و منبع آن‌ها',
   battles: 'نبردهای سه‌دوری و مسابقات هشت‌نفره با حریف هوش مصنوعی؛ جواهر، جام و رتبه بگیرید',
   league: 'لیگ آنلاین بیست‌نفره: جدول هفتگی، ماهانه، فصلی و سالانه؛ فقط با نام مستعار',
+  profile: 'تصویر، جواهر، زمان بازی و جام‌های شما، با یک ردیف برای هر بازی',
   chesslessons: 'برد، باخت و مساوی‌های شما در همهٔ قوانین شطرنج، با کتابخانهٔ آموزش در پایین',
   othello: 'ریورسی کلاسیک — مهره‌های حریف را محاصره و برگردانید، ٥ سطح رایانه، حالت دونفره، راهنما و برگشت',
   checkers: '١٦ مجموعه قانون منطقه‌ای، ١٠ سطح هوش مصنوعی، حالت دو نفره، راهنما، ٧ تم، نمای دوبعدی/سه‌بعدی، ذخیرهٔ خودکار',
@@ -6609,13 +6612,14 @@ const AZB = {
   'Jigsaw': 'جیگساو پازل', '4-Player Cards': 'دؤرد نفرلیک کاغیذ اویونو', 'Court Piece': 'حکم', 'Basra': '١١ اویونو', 'Baloot': 'بلوت', 'Dominoes': 'دومینو',
   'Blackjack': 'بلک‌جک', 'Mahjong Solitaire': 'تک نفرلیک ماهجونگ', 'Uno': 'اونو', 'Cross Math': 'ساییم تاپماجاسی',
   'Sudoku': 'سودوکو', 'Water Sort': 'سو سیرالاما', 'Jenga Boom': 'جنگا بوم', 'Block Clear': 'بلوک تمیزلمه',
-  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Air Hockey': 'ائیر خوکئی', 'Labyrinth': 'لابیرنت', 'League': 'لیقا', 'Carrom': 'کاروم', 'Snake Arena': 'ایلان آرناسی', 'All Games Score': 'بوتون اویونلارین حسابی', 'Install app': 'ائپی قورماق', 'Install': 'قور', 'Battles & Tournaments': 'ساواشلار و تورنیرلر'
+  'Monopoly': 'مونوپولی', 'Munch': 'مانچ', 'Darts': 'دارت', 'Air Hockey': 'ائیر خوکئی', 'Labyrinth': 'لابیرنت', 'Profile': 'پروفایل', 'League': 'لیقا', 'Carrom': 'کاروم', 'Snake Arena': 'ایلان آرناسی', 'All Games Score': 'بوتون اویونلارین حسابی', 'Install app': 'ائپی قورماق', 'Install': 'قور', 'Battles & Tournaments': 'ساواشلار و تورنیرلر'
 };
 const AZB_NOTES = {
   chess: 'استاندارد شطرنج، تیمورلنگ شطرنجی (تام و ساده) و ایکی‌قات شطرنج وارییانتلاری',
   gemstats: 'جواهر موجودو، قازانجین و نه‌دن گلدیگی',
   battles: 'سونی اینتئللکت رقیبلرله اوچ اویونلوق ساواشلار و سکّیز نفرلیک تورنیرلر؛ جواهر، قدح و رتبه قازانین',
   league: '۲۰ نفرلیک آنلاین لیقا: هفتهلیک، آیلیق، فصیللیک و ایللیک؛ یالنیز تخلّصله',
+  profile: 'شکلین، جواهرلارین، اویون زامانین و کوبوک‌لارین، هر اویون اوچون بیر ساتیرلا',
   chesslessons: 'بوتون شطرنج قایدالاریندا اودوشلارین، اوتولمالارین و بَرابَرلیکلرین، آلتدا اؤیرنمه کتابخاناسی ایله',
   checkers: '١٦ بؤلگه قایداسی، ١٠ یئرلی هوش سویه‌سی، ایکی نفرلیک حالت، کؤمکچی، ٧ تم، ایکی‌اؤلچولو/اوچ‌اؤلچولو گؤرونوش، اؤزونه‌ساخلاما',
   snakesladders: 'زار آت، نردوانلا قالخ، ایلانلاردان قاچ و ١٠٠-ه چات',
@@ -7763,6 +7767,7 @@ function openGame(id) {
       else if (id === 'gemstats') renderGemStats();
       else if (id === 'battles') renderBattles();
       else if (id === 'league') renderLeague();
+      else if (id === 'profile') renderProfile();
       else if (id === 'wallettest') renderWalletTest();
       else if (id === 'walletlive') renderWalletLive();
       else if (id === 'shop') renderShop();
@@ -16372,7 +16377,7 @@ function renderGemStats() {
   const gemsOn = typeof adsActive === 'function' && adsActive();
   const gameGems = (id) => L.earned['game:' + id] || 0;
   const gameRows = [];
-  GAMES.filter(g => g.id !== 'gemstats' && g.id !== 'chesslessons' && g.id !== 'allscores').forEach(g => {
+  GAMES.filter(g => g.id !== 'gemstats' && g.id !== 'chesslessons' && g.id !== 'allscores' && g.id !== 'league' && g.id !== 'profile').forEach(g => {
     if (g.id === 'jigsaw') { gameRows.push({ name: 'Jigsaw \u2014 Square tiles', n: L.earned.jigsq || 0 }); gameRows.push({ name: 'Jigsaw \u2014 Curved pieces', n: L.earned.jigcv || 0 }); }
     else if (g.id === 'checkers') { gameRows.push({ name: 'Checkers \u2014 all variants (total)', n: gameGems(g.id) }); CK_VARIANT_ORDER.forEach(vid => { const nm = 'Checkers \u2014 ' + CK_VARIANTS[vid].label; gameRows.push({ name: nm, n: gameGems('x:' + nm) }); }); }
     else gameRows.push({ name: g.name, n: gameGems(g.id) });
@@ -25857,7 +25862,7 @@ function btFinishTour(s, place) {                 // place: 1 champion, 2 runner
   const ptsFor = place === 1 ? lv.pts * 4 : place === 2 ? lv.pts * 2 : place === 3 ? lv.pts : Math.round(lv.pts / 2);
   const gems = gemsFor ? btPay(gemsFor) : 0;
   const st = btState();
-  st.pts += ptsFor; st.tp++; if (place === 1) { st.tw++; st.cups++; }
+  st.pts += ptsFor; st.tp++; if (place === 1) { st.tw++; st.cups++; try { pfAddCup(s.game); } catch (e) {} }
   st.hist = [{ t: 'tour', g: s.game, lv: s.level, r: place === 1 ? 'Champion' : place === 2 ? 'Runner-up' : place === 3 ? 'Semi-final' : 'Quarter-final', d: btToday(), gems }].concat(st.hist || []).slice(0, 12);
   btSaveState(st);
   s.done = true; s.result = { place, gems, pts: ptsFor };
@@ -26137,11 +26142,12 @@ async function renderLeague() {
   view.innerHTML = '<h2 class="game-title">🏅 ' + lgT('title') + ' · ' + btEsc(lgNick()) + '</h2>' +
     '<div class="ch-tier-row" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;">' + tabs + '</div>' +
     '<div id="lgBody" style="min-height:120px;">' + lgT('loading') + '</div><div id="lgMine"></div>' +
-    '<div class="btn-row" style="margin-top:14px;"><button class="btn" id="lgRef" type="button">' + lgT('refresh') + '</button><button class="btn ghost" id="lgChg" type="button">' + lgT('change') + '</button></div>' +
+    '<div class="btn-row" style="margin-top:14px;"><button class="btn" id="lgRef" type="button">' + lgT('refresh') + '</button><button class="btn ghost" id="lgChg" type="button">' + lgT('change') + '</button><button class="btn ghost" id="lgProf" type="button">' + pfT('title') + '</button></div>' +
     '<p style="font-size:12px;opacity:.85;margin:14px 0 8px;">' + lgT('rules') + '</p>' + lgTimesHtml() + '<div style="height:22px;"></div>';
   faDir(view);
   view.querySelectorAll('.diff-btn[data-t]').forEach(b => b.addEventListener('click', () => { LG.tab = b.dataset.t; renderLeague(); }));
   document.getElementById('lgChg').addEventListener('click', () => lgRenderJoin());
+  document.getElementById('lgProf').addEventListener('click', () => openGame('profile'));
   document.getElementById('lgRef').addEventListener('click', () => renderLeague());
   const body = document.getElementById('lgBody'), tab = LG.tab;
   try {
@@ -26224,6 +26230,131 @@ function btGenPoll(s) {
   else if (res) { btSnap = { game: s.game, gen: true, w: n.w, l: n.l, d: n.d }; }
 }
 Object.keys(BT_GEN).forEach(id => { BT.gameLabel[id] = btGenName(id); });
+
+
+/* ================= PROFILE: avatar, gems, time, cups, and one line per game ================= */
+const PF = {
+  tab: 'games', open: null,
+  avatars: ['🦊', '🐯', '🦁', '🐼', '🦄', '🐲', '🦅', '🐺', '🌹', '🌙', '⭐', '👑'],
+  icons: { dunedrift: '🏜️', splashbeads: '💦', chess: '♟️', checkers: '⚪', othello: '⚫', snakesladders: '🐍', backgammon: '🎲', ludo: '🎯', ludo6: '🎯', billiards: '🎱', jigsaw: '🧩', cards4: '🃏', courtpiece: '♠️', basra: '🃏', baloot: '♥️', dominoes: '🁣', blackjack: '🂡', mahjong: '🀄', uno: '🟥', crossmath: '➕', sudoku: '🔢', watersort: '🧪', jenga: '🏗️', blockclear: '🟦', monopoly: '🏠', munch: '👻', darts: '🎯', airhockey: '🏒', labyrinth: '🌀', carrom: '🔴', snakearena: '🐍' },
+  txt: {
+    en: { title: 'Profile', player: 'Player', gems: 'Gems', time: 'Total time', cups: 'Total cups', games: 'Games', ach: 'Achievements', stats: 'Statistics', set: 'Settings',
+      min: 'min', noGames: 'No games played yet. Play a game and come back.', cup: 'cup', best: 'Best time', wins: 'Wins', losses: 'Losses', draws: 'Draws',
+      totalWins: 'Total wins', totalLosses: 'Total losses', totalDraws: 'Total draws', battles: 'Battles won / lost', tours: 'Tournaments won / played', gamesPlayed: 'Games played', times: 'Best winning times saved',
+      avatar: 'Choose your picture', name: 'Display name', save: 'Save', saved: 'Saved', league: 'Open League', private: 'Only you can see this profile.', nameHint: 'Your League nickname is changed inside the League.',
+      a1: 'First win', a2: '10 wins', a3: '50 wins', a4: 'First cup', a5: '5 cups', a6: '100 gems earned', a7: 'One hour of play', a8: 'Joined the League', a9: '10 different games played' },
+    fa: { title: 'پروفایل', player: 'بازیکن', gems: 'جواهر', time: 'کل زمان', cups: 'کل جام‌ها', games: 'بازی‌ها', ach: 'دستاوردها', stats: 'آمار', set: 'تنظیمات',
+      min: 'دقیقه', noGames: 'هنوز بازی‌ای انجام نشده. یک بازی کن و برگرد.', cup: 'جام', best: 'بهترین زمان', wins: 'برد', losses: 'باخت', draws: 'مساوی',
+      totalWins: 'کل بردها', totalLosses: 'کل باخت‌ها', totalDraws: 'کل مساوی‌ها', battles: 'نبردهای برده / باخته', tours: 'مسابقه‌های برده / انجام‌شده', gamesPlayed: 'بازی‌های انجام‌شده', times: 'بهترین زمان‌های برد ذخیره‌شده',
+      avatar: 'تصویر خود را انتخاب کن', name: 'نام نمایشی', save: 'ذخیره', saved: 'ذخیره شد', league: 'باز کردن لیگ', private: 'فقط خودت این پروفایل را می‌بینی.', nameHint: 'نام مستعار لیگ داخل خود لیگ تغییر می‌کند.',
+      a1: 'اولین برد', a2: '۱۰ برد', a3: '۵۰ برد', a4: 'اولین جام', a5: '۵ جام', a6: '۱۰۰ جواهر کسب‌شده', a7: 'یک ساعت بازی', a8: 'عضو لیگ شدی', a9: '۱۰ بازی مختلف انجام شد' },
+    azb: { title: 'پروفایل', player: 'اویونچو', gems: 'جواهر', time: 'بوتون زامان', cups: 'بوتون کوبوک‌لار', games: 'اویونلار', ach: 'قازانج‌لار', stats: 'آمار', set: 'تنظیملر',
+      min: 'دقیقه', noGames: 'هله اویون اوینانماییب. بیر اویون اوینا و قایت.', cup: 'کوبوک', best: 'ان یاخشی زامان', wins: 'اوتما', losses: 'اوتولما', draws: 'بَرابَر',
+      totalWins: 'بوتون اوتمالار', totalLosses: 'بوتون اوتولمالار', totalDraws: 'بوتون بَرابَرلیک‌لر', battles: 'اوتولان / اوتان ساواشلار', tours: 'اوتولان / اوینانان تورنیرلر', gamesPlayed: 'اوینانان اویونلار', times: 'ساخلانان اوتما زامانلاری',
+      avatar: 'شکلینی سئچ', name: 'گؤستریلن آد', save: 'ساخلا', saved: 'ساخلاندی', league: 'لیقانی آچ', private: 'بو پروفایلی یالنیز سن گؤروسن.', nameHint: 'لیقا تخلّصو لیقانین ایچینده دَیشیر.',
+      a1: 'ایلک اوتما', a2: '۱۰ اوتما', a3: '۵۰ اوتما', a4: 'ایلک کوبوک', a5: '۵ کوبوک', a6: '۱۰۰ جواهر قازانیلدی', a7: 'بیر ساعات اویون', a8: 'لیقایا قوشولدون', a9: '۱۰ فرقلی اویون اوینانیب' }
+  }
+};
+function pfT(k) { const t = PF.txt[APP_LANG] || PF.txt.en; return t[k] != null ? t[k] : PF.txt.en[k]; }
+function pfGames() { return GAMES.filter(g => g.playable && !['gemstats', 'chesslessons', 'allscores', 'battles', 'league', 'profile', 'wallettest', 'walletlive', 'shop'].includes(g.id)); }
+function pfKeys(id) {
+  if (id === 'chess') return ['ch-stats'].concat(SCORE_SOURCES.map(s => s.key).filter(k => k.indexOf('vc-stats-') === 0));
+  if (id === 'checkers') return SCORE_SOURCES.map(s => s.key).filter(k => k.indexOf('ck-stats-') === 0);
+  if (id === 'sudoku') return ['su-stats', 'ice-stats-beginner', 'ice-stats-easy', 'ice-stats-medium', 'ice-stats-hard', 'ice-stats-expert', 'sam-stats', 'km-stats'];
+  const m = { jigsaw: ['jig-stats', 'jigP-stats'], crossmath: ['cm-stats'], mahjong: ['mj-stats'], blockclear: ['bc-stats'], jenga: ['jenga-stats'], snakearena: ['sn-stats'], dunedrift: ['dd-stats'], splashbeads: ['sb-stats'], watersort: ['ws-stats'], labyrinth: ['lb-stats'] };
+  return m[id] || BT_GEN[id] || [];
+}
+/* play time per game (seconds) and cups per game */
+setInterval(() => {
+  try {
+    if (document.hidden || !currentGameId || typeof backLink === 'undefined' || !backLink.classList.contains('show')) return;
+    if (!pfGames().some(g => g.id === currentGameId)) return;
+    const t = safeGet('pf-time', {}) || {}; t[currentGameId] = (t[currentGameId] || 0) + 5; safeSet('pf-time', t);
+  } catch (e) {}
+}, 5000);
+function pfAddCup(game) { const c = safeGet('pf-cups', {}) || {}; c[game] = (c[game] || 0) + 1; safeSet('pf-cups', c); }
+function pfGems(id) {
+  const L = gemLedger().earned || {};
+  return (L['game:' + id] || 0) + (id === 'jigsaw' ? (L.jigsq || 0) + (L.jigcv || 0) : 0);
+}
+function pfTotals() {
+  let w = 0, l = 0, d = 0;
+  const seen = {};
+  SCORE_SOURCES.forEach(src => {
+    if (src.key === 'ck-stats') return;
+    const st = lgStats(src.key); if (!st) return;
+    const ks = src.fields.map(f => f.k);
+    if (ks.includes('wins')) { w += st.wins | 0; l += st.losses | 0; d += (st.draws | 0) + (st.pushes | 0); }
+    else if (ks.includes('you')) { w += st.you | 0; l += (st.opp != null ? st.opp : st.ai) | 0; }
+  });
+  return { w, l, d };
+}
+function pfRowDetail(id) {
+  const lines = [], times = safeGet('lg-times', {}) || {};
+  pfKeys(id).forEach(k => {
+    const src = SCORE_SOURCES.find(s => s.key === k), st = lgStats(k); if (!src || !st) return;
+    const parts = src.fields.filter(f => (st[f.k] || 0) > 0).map(f => f.label + ': <b>' + (f.format ? f.format(st[f.k]) : st[f.k]) + '</b>');
+    if (times[k]) parts.push(pfT('best') + ': <b>' + formatScoreClock(times[k]) + '</b>');
+    if (parts.length) lines.push('<div style="padding:5px 0;font-size:13px;"><span style="opacity:.75;">' + btEsc(src.name) + '</span><br>' + parts.join(' · ') + '</div>');
+  });
+  return lines.join('') || '<div style="font-size:13px;opacity:.8;padding:5px 0;">-</div>';
+}
+function pfInjectCss() {
+  if (document.getElementById('pfCss')) return;
+  const st = document.createElement('style'); st.id = 'pfCss';
+  st.textContent = '.pf-card{border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#1f5fd0,#143b86);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.35);margin:6px 0 12px;}' +
+    '.pf-banner{height:84px;background:linear-gradient(120deg,#2b7cff,#5dc3ff 55%,#ffd36a);display:flex;align-items:center;justify-content:center;gap:14px;font-size:34px;letter-spacing:4px;}' +
+    '.pf-who{display:flex;flex-direction:column;align-items:center;margin-top:-46px;padding-bottom:12px;}' +
+    '.pf-av{width:92px;height:92px;border-radius:50%;background:#fff;border:4px solid #ffd36a;box-shadow:0 0 0 3px rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;font-size:50px;position:relative;}' +
+    '.pf-crown{position:absolute;top:-26px;font-size:28px;}' +
+    '.pf-ribbon{margin-top:8px;padding:5px 26px;border-radius:6px;background:linear-gradient(#2d6fe0,#1b49a8);border:1px solid #8fb6ff;font-size:20px;font-weight:700;}' +
+    '.pf-strip{display:flex;background:#fff;color:#12306b;border-radius:14px;margin:0 10px 12px;padding:10px 4px;}' +
+    '.pf-strip>div{flex:1;text-align:center;border-inline-end:1px solid #dbe5f7;}.pf-strip>div:last-child{border:0;}' +
+    '.pf-strip b{display:block;font-size:22px;}.pf-strip span{font-size:12px;opacity:.8;}' +
+    '.pf-tabs{display:flex;gap:6px;background:rgba(255,255,255,.12);border-radius:14px;padding:5px;margin-bottom:10px;}' +
+    '.pf-tabs button{flex:1;border:0;border-radius:10px;padding:9px 4px;background:transparent;color:inherit;font-size:13px;cursor:pointer;}' +
+    '.pf-tabs button.on{background:#2b7cff;color:#fff;font-weight:700;}' +
+    '.pf-row{display:flex;align-items:center;gap:10px;background:#fff;color:#12306b;border-radius:14px;padding:10px 12px;margin:7px 0;cursor:pointer;}' +
+    '.pf-ic{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#e8f1ff,#cfe0ff);display:flex;align-items:center;justify-content:center;font-size:26px;flex:0 0 auto;}' +
+    '.pf-nm{flex:1 1 auto;font-weight:700;font-size:15px;}.pf-m{white-space:nowrap;font-size:14px;font-weight:700;}' +
+    '.pf-det{background:#f2f7ff;color:#12306b;border-radius:12px;padding:6px 14px;margin:-2px 0 8px;}';
+  document.head.appendChild(st);
+}
+function renderProfile() {
+  pfInjectCss();
+  const name = (safeGet('pf-name', '') || lgNick() || pfT('player')), av = safeGet('pf-avatar', PF.avatars[0]);
+  const times = safeGet('pf-time', {}) || {}, cups = safeGet('pf-cups', {}) || {};
+  const totalSec = Object.keys(times).reduce((a, k) => a + times[k], 0);
+  const bt = btState(), cupsTotal = Math.max(bt.cups | 0, Object.keys(cups).reduce((a, k) => a + cups[k], 0));
+  const tot = pfTotals();
+  const games = pfGames().map(g => ({ g, sec: times[g.id] || 0, gems: pfGems(g.id), cups: cups[g.id] || 0, played: pfKeys(g.id).some(k => lgStats(k)) }))
+    .filter(x => x.sec > 0 || x.gems > 0 || x.cups > 0 || x.played).sort((a, b) => b.sec - a.sec || b.gems - a.gems);
+  let body = '';
+  if (PF.tab === 'games') {
+    body = games.map(x => '<div class="pf-row" data-id="' + x.g.id + '"><div class="pf-ic">' + (PF.icons[x.g.id] || '🎲') + '</div><div class="pf-nm">' + btEsc(trGameName(x.g)) + '</div><div class="pf-m">💎 ' + x.gems + ' &nbsp;⏱ ' + Math.round(x.sec / 60) + ' ' + pfT('min') + ' &nbsp;🏆 ' + x.cups + '</div></div>' + (PF.open === x.g.id ? '<div class="pf-det">' + pfRowDetail(x.g.id) + '</div>' : '')).join('') || '<p style="opacity:.85;">' + pfT('noGames') + '</p>';
+  } else if (PF.tab === 'ach') {
+    const earned = Object.keys(gemLedger().earned || {}).reduce((a, k) => a + gemLedger().earned[k], 0);
+    const list = [[tot.w >= 1, 'a1'], [tot.w >= 10, 'a2'], [tot.w >= 50, 'a3'], [cupsTotal >= 1, 'a4'], [cupsTotal >= 5, 'a5'], [earned >= 100, 'a6'], [totalSec >= 3600, 'a7'], [!!lgNick(), 'a8'], [games.length >= 10, 'a9']];
+    body = list.map(a => '<div class="pf-row" style="cursor:default;opacity:' + (a[0] ? 1 : .55) + ';"><div class="pf-ic">' + (a[0] ? '🏅' : '🔒') + '</div><div class="pf-nm">' + pfT(a[1]) + '</div></div>').join('');
+  } else if (PF.tab === 'stats') {
+    const rows = [[pfT('totalWins'), tot.w], [pfT('totalLosses'), tot.l], [pfT('totalDraws'), tot.d], [pfT('battles'), (bt.bw | 0) + ' / ' + (bt.bl | 0)], [pfT('tours'), (bt.tw | 0) + ' / ' + (bt.tp | 0)], [pfT('gamesPlayed'), games.length], [pfT('times'), Object.keys(safeGet('lg-times', {}) || {}).length]];
+    body = rows.map(r => '<div class="pf-row" style="cursor:default;"><div class="pf-nm">' + r[0] + '</div><div class="pf-m">' + r[1] + '</div></div>').join('');
+  } else {
+    body = '<div class="pf-row" style="cursor:default;display:block;"><div style="font-weight:700;margin-bottom:8px;">' + pfT('avatar') + '</div><div style="display:flex;flex-wrap:wrap;gap:8px;">' + PF.avatars.map(a => '<button class="pf-pick" data-a="' + a + '" style="font-size:28px;width:52px;height:52px;border-radius:50%;border:3px solid ' + (a === av ? '#ffb300' : '#cfe0ff') + ';background:#fff;cursor:pointer;">' + a + '</button>').join('') + '</div></div>' +
+      '<div class="pf-row" style="cursor:default;display:block;"><div style="font-weight:700;margin-bottom:8px;">' + pfT('name') + '</div><input id="pfName" maxlength="16" value="' + btEsc(safeGet('pf-name', '') || lgNick()) + '" style="width:100%;padding:10px;border-radius:8px;border:1px solid #9bb8ea;font-size:16px;box-sizing:border-box;"><div style="font-size:12px;opacity:.75;margin:6px 0;">' + pfT('nameHint') + '</div><button class="btn" id="pfSave" type="button">' + pfT('save') + '</button> <span id="pfOk" style="font-size:13px;"></span></div>' +
+      '<div class="btn-row"><button class="btn ghost" id="pfLeague" type="button">' + pfT('league') + '</button></div><p style="font-size:12px;opacity:.85;">' + pfT('private') + '</p>';
+  }
+  const tabBtn = (k, label) => '<button data-t="' + k + '" class="' + (PF.tab === k ? 'on' : '') + '">' + label + '</button>';
+  view.innerHTML = '<div class="pf-card"><div class="pf-banner">🧩 🏆 🎱 ♟️ 🎲</div><div class="pf-who"><div class="pf-av"><span class="pf-crown">👑</span>' + av + '</div><div class="pf-ribbon">' + btEsc(name) + '</div></div>' +
+    '<div class="pf-strip"><div><b>💎 ' + gemsGet() + '</b><span>' + pfT('gems') + '</span></div><div><b>⏱ ' + Math.round(totalSec / 60) + ' ' + pfT('min') + '</b><span>' + pfT('time') + '</span></div><div><b>🏆 ' + cupsTotal + '</b><span>' + pfT('cups') + '</span></div></div></div>' +
+    '<div class="pf-tabs">' + tabBtn('games', pfT('games')) + tabBtn('ach', pfT('ach')) + tabBtn('stats', pfT('stats')) + tabBtn('set', pfT('set')) + '</div><div id="pfBody">' + body + '</div><div style="height:22px;"></div>';
+  faDir(view);
+  view.querySelectorAll('.pf-tabs button').forEach(b => b.addEventListener('click', () => { PF.tab = b.dataset.t; renderProfile(); }));
+  view.querySelectorAll('.pf-row[data-id]').forEach(r => r.addEventListener('click', () => { PF.open = PF.open === r.dataset.id ? null : r.dataset.id; renderProfile(); }));
+  view.querySelectorAll('.pf-pick').forEach(b => b.addEventListener('click', () => { safeSet('pf-avatar', b.dataset.a); renderProfile(); }));
+  const sv = document.getElementById('pfSave'); if (sv) sv.addEventListener('click', () => { safeSet('pf-name', document.getElementById('pfName').value.trim().slice(0, 16)); renderProfile(); });
+  const lg = document.getElementById('pfLeague'); if (lg) lg.addEventListener('click', () => openGame('league'));
+}
 
 if (lgNick()) setTimeout(lgStart, 3000);
 

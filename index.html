@@ -2484,7 +2484,7 @@ const GAMES = [
   {id:'snakearena', name:'Snake Arena', status:'Fully playable', notes:'An io-style snake arena \u2014 eat pellets, boost, trap the computer snakes and reach length 100', playable:true, category:'party'},
   {id:'battles', name:'Battles & Tournaments', status:'Playable vs AI', notes:'Best-of-3 battles and 8-player tournaments against AI opponents. Win gems, trophies and rank.', playable:true, category:'stats'},
   {id:'league', name:'League', status:'Online', notes:'Online league for 20 players: weekly, monthly, seasonal and yearly tables. Nickname only.', playable:true, category:'stats'},
-  {id:'profile', name:'Profile', status:'Fully playable', notes:'Your picture, gems, play time and cups, with one line for every game you played', playable:true, category:'stats'},
+  {id:'profile', hidden:true, name:'Profile', status:'Fully playable', notes:'Your picture, gems, play time and cups, with one line for every game you played', playable:true, category:'stats'},
   {id:'allscores', name:'All Games Score', status:'Fully playable', notes:'A live scoreboard summarizing your record across every game', playable:true, category:'stats'},
 ];
 
@@ -3758,7 +3758,7 @@ function renderPlayerLevelBar() {
   const bar = document.createElement('div');
   bar.className = 'player-level-bar';
   bar.id = 'playerLevelBar';
-  { const chip = document.createElement('button'); chip.type = 'button'; chip.id = 'profileChip'; chip.className = 'profile-chip'; chip.setAttribute('aria-label', 'Profile'); chip.textContent = AVATARS[profileAv()]; chip.addEventListener('click', profileShowDialog); bar.appendChild(chip); }
+  { const chip = document.createElement('button'); chip.type = 'button'; chip.id = 'profileChip'; chip.className = 'profile-chip'; chip.setAttribute('aria-label', 'Profile'); chip.textContent = AVATARS[profileAv()]; chip.addEventListener('click', () => openGame('profile')); bar.appendChild(chip); }
 
   const badge = document.createElement('div');
   badge.className = 'level-badge';
@@ -3781,6 +3781,7 @@ function renderPlayerLevelBar() {
   label.textContent = APP_LANG === 'azb' ? (info.xpIntoLevel + '/' + info.xpForNextLevel + ' قازانج تا سورکی سویه') : APP_LANG === 'fa' ? (info.xpIntoLevel + '/' + info.xpForNextLevel + ' برد تا سطح بعدی') : (info.xpIntoLevel + '/' + info.xpForNextLevel + ' wins to next level');
   bar.appendChild(label);
 
+  bar.style.cursor = 'pointer'; bar.addEventListener('click', () => openGame('profile'));
   return bar;
 }
 function aboutBlock(bodyHtml) {
@@ -7086,6 +7087,7 @@ function renderHubSections() {
     })
     .filter(Boolean)
     : GAMES;
+  filtered = filtered.filter(g => !g.hidden);
 
   if (term && filtered.length === 0) {
     const empty = document.createElement('p');
@@ -7535,7 +7537,7 @@ function profileNameErr(n) {
   if (n.length < 3 || n.length > 16 || !/^[\p{L}\p{N} _-]+$/u.test(n)) return clT('Name: 3–16 letters or numbers.');
   return '';
 }
-function profileRefreshChip() { const c = document.getElementById('profileChip'); if (c) c.textContent = AVATARS[profileAv()]; }
+function profileRefreshChip() { const c = document.getElementById('profileChip'); if (c) c.textContent = AVATARS[profileAv()]; if (currentGameId === 'profile') { try { renderProfile(); } catch (e) {} } }
 function profileShowDialog() {
   const old = document.getElementById('profileOverlay'); if (old && old.parentNode) old.parentNode.removeChild(old);
   let av = profileAv();
@@ -26241,17 +26243,17 @@ const PF = {
     en: { title: 'Profile', player: 'Player', gems: 'Gems', time: 'Total time', cups: 'Total cups', games: 'Games', ach: 'Achievements', stats: 'Statistics', set: 'Settings',
       min: 'min', noGames: 'No games played yet. Play a game and come back.', cup: 'cup', best: 'Best time', wins: 'Wins', losses: 'Losses', draws: 'Draws',
       totalWins: 'Total wins', totalLosses: 'Total losses', totalDraws: 'Total draws', battles: 'Battles won / lost', tours: 'Tournaments won / played', gamesPlayed: 'Games played', times: 'Best winning times saved',
-      avatar: 'Choose your picture', name: 'Display name', save: 'Save', saved: 'Saved', league: 'Open League', private: 'Only you can see this profile.', nameHint: 'Your League nickname is changed inside the League.',
+      edit: 'Change picture and name', avatar: 'Choose your picture', name: 'Display name', save: 'Save', saved: 'Saved', league: 'Open League', private: 'Only you can see this profile.', nameHint: 'Your League nickname is changed inside the League.',
       a1: 'First win', a2: '10 wins', a3: '50 wins', a4: 'First cup', a5: '5 cups', a6: '100 gems earned', a7: 'One hour of play', a8: 'Joined the League', a9: '10 different games played' },
     fa: { title: 'پروفایل', player: 'بازیکن', gems: 'جواهر', time: 'کل زمان', cups: 'کل جام‌ها', games: 'بازی‌ها', ach: 'دستاوردها', stats: 'آمار', set: 'تنظیمات',
       min: 'دقیقه', noGames: 'هنوز بازی‌ای انجام نشده. یک بازی کن و برگرد.', cup: 'جام', best: 'بهترین زمان', wins: 'برد', losses: 'باخت', draws: 'مساوی',
       totalWins: 'کل بردها', totalLosses: 'کل باخت‌ها', totalDraws: 'کل مساوی‌ها', battles: 'نبردهای برده / باخته', tours: 'مسابقه‌های برده / انجام‌شده', gamesPlayed: 'بازی‌های انجام‌شده', times: 'بهترین زمان‌های برد ذخیره‌شده',
-      avatar: 'تصویر خود را انتخاب کن', name: 'نام نمایشی', save: 'ذخیره', saved: 'ذخیره شد', league: 'باز کردن لیگ', private: 'فقط خودت این پروفایل را می‌بینی.', nameHint: 'نام مستعار لیگ داخل خود لیگ تغییر می‌کند.',
+      edit: 'تغییر تصویر و نام', avatar: 'تصویر خود را انتخاب کن', name: 'نام نمایشی', save: 'ذخیره', saved: 'ذخیره شد', league: 'باز کردن لیگ', private: 'فقط خودت این پروفایل را می‌بینی.', nameHint: 'نام مستعار لیگ داخل خود لیگ تغییر می‌کند.',
       a1: 'اولین برد', a2: '۱۰ برد', a3: '۵۰ برد', a4: 'اولین جام', a5: '۵ جام', a6: '۱۰۰ جواهر کسب‌شده', a7: 'یک ساعت بازی', a8: 'عضو لیگ شدی', a9: '۱۰ بازی مختلف انجام شد' },
     azb: { title: 'پروفایل', player: 'اویونچو', gems: 'جواهر', time: 'بوتون زامان', cups: 'بوتون کوبوک‌لار', games: 'اویونلار', ach: 'قازانج‌لار', stats: 'آمار', set: 'تنظیملر',
       min: 'دقیقه', noGames: 'هله اویون اوینانماییب. بیر اویون اوینا و قایت.', cup: 'کوبوک', best: 'ان یاخشی زامان', wins: 'اوتما', losses: 'اوتولما', draws: 'بَرابَر',
       totalWins: 'بوتون اوتمالار', totalLosses: 'بوتون اوتولمالار', totalDraws: 'بوتون بَرابَرلیک‌لر', battles: 'اوتولان / اوتان ساواشلار', tours: 'اوتولان / اوینانان تورنیرلر', gamesPlayed: 'اوینانان اویونلار', times: 'ساخلانان اوتما زامانلاری',
-      avatar: 'شکلینی سئچ', name: 'گؤستریلن آد', save: 'ساخلا', saved: 'ساخلاندی', league: 'لیقانی آچ', private: 'بو پروفایلی یالنیز سن گؤروسن.', nameHint: 'لیقا تخلّصو لیقانین ایچینده دَیشیر.',
+      edit: 'شکل و آدی دَیشدیر', avatar: 'شکلینی سئچ', name: 'گؤستریلن آد', save: 'ساخلا', saved: 'ساخلاندی', league: 'لیقانی آچ', private: 'بو پروفایلی یالنیز سن گؤروسن.', nameHint: 'لیقا تخلّصو لیقانین ایچینده دَیشیر.',
       a1: 'ایلک اوتما', a2: '۱۰ اوتما', a3: '۵۰ اوتما', a4: 'ایلک کوبوک', a5: '۵ کوبوک', a6: '۱۰۰ جواهر قازانیلدی', a7: 'بیر ساعات اویون', a8: 'لیقایا قوشولدون', a9: '۱۰ فرقلی اویون اوینانیب' }
   }
 };
@@ -26322,7 +26324,7 @@ function pfInjectCss() {
 }
 function renderProfile() {
   pfInjectCss();
-  const name = (safeGet('pf-name', '') || lgNick() || pfT('player')), av = safeGet('pf-avatar', PF.avatars[0]);
+  const name = profileName() || lgNick() || pfT('player'), av = AVATARS[profileAv()];
   const times = safeGet('pf-time', {}) || {}, cups = safeGet('pf-cups', {}) || {};
   const totalSec = Object.keys(times).reduce((a, k) => a + times[k], 0);
   const bt = btState(), cupsTotal = Math.max(bt.cups | 0, Object.keys(cups).reduce((a, k) => a + cups[k], 0));
@@ -26340,8 +26342,7 @@ function renderProfile() {
     const rows = [[pfT('totalWins'), tot.w], [pfT('totalLosses'), tot.l], [pfT('totalDraws'), tot.d], [pfT('battles'), (bt.bw | 0) + ' / ' + (bt.bl | 0)], [pfT('tours'), (bt.tw | 0) + ' / ' + (bt.tp | 0)], [pfT('gamesPlayed'), games.length], [pfT('times'), Object.keys(safeGet('lg-times', {}) || {}).length]];
     body = rows.map(r => '<div class="pf-row" style="cursor:default;"><div class="pf-nm">' + r[0] + '</div><div class="pf-m">' + r[1] + '</div></div>').join('');
   } else {
-    body = '<div class="pf-row" style="cursor:default;display:block;"><div style="font-weight:700;margin-bottom:8px;">' + pfT('avatar') + '</div><div style="display:flex;flex-wrap:wrap;gap:8px;">' + PF.avatars.map(a => '<button class="pf-pick" data-a="' + a + '" style="font-size:28px;width:52px;height:52px;border-radius:50%;border:3px solid ' + (a === av ? '#ffb300' : '#cfe0ff') + ';background:#fff;cursor:pointer;">' + a + '</button>').join('') + '</div></div>' +
-      '<div class="pf-row" style="cursor:default;display:block;"><div style="font-weight:700;margin-bottom:8px;">' + pfT('name') + '</div><input id="pfName" maxlength="16" value="' + btEsc(safeGet('pf-name', '') || lgNick()) + '" style="width:100%;padding:10px;border-radius:8px;border:1px solid #9bb8ea;font-size:16px;box-sizing:border-box;"><div style="font-size:12px;opacity:.75;margin:6px 0;">' + pfT('nameHint') + '</div><button class="btn" id="pfSave" type="button">' + pfT('save') + '</button> <span id="pfOk" style="font-size:13px;"></span></div>' +
+    body = '<div class="btn-row"><button class="btn" id="pfEdit" type="button">' + pfT('edit') + '</button></div>' +
       '<div class="btn-row"><button class="btn ghost" id="pfLeague" type="button">' + pfT('league') + '</button></div><p style="font-size:12px;opacity:.85;">' + pfT('private') + '</p>';
   }
   const tabBtn = (k, label) => '<button data-t="' + k + '" class="' + (PF.tab === k ? 'on' : '') + '">' + label + '</button>';
@@ -26351,8 +26352,7 @@ function renderProfile() {
   faDir(view);
   view.querySelectorAll('.pf-tabs button').forEach(b => b.addEventListener('click', () => { PF.tab = b.dataset.t; renderProfile(); }));
   view.querySelectorAll('.pf-row[data-id]').forEach(r => r.addEventListener('click', () => { PF.open = PF.open === r.dataset.id ? null : r.dataset.id; renderProfile(); }));
-  view.querySelectorAll('.pf-pick').forEach(b => b.addEventListener('click', () => { safeSet('pf-avatar', b.dataset.a); renderProfile(); }));
-  const sv = document.getElementById('pfSave'); if (sv) sv.addEventListener('click', () => { safeSet('pf-name', document.getElementById('pfName').value.trim().slice(0, 16)); renderProfile(); });
+  const ed = document.getElementById('pfEdit'); if (ed) ed.addEventListener('click', profileShowDialog);
   const lg = document.getElementById('pfLeague'); if (lg) lg.addEventListener('click', () => openGame('league'));
 }
 

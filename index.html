@@ -25971,21 +25971,21 @@ const LG = {
       weekly: 'Weekly', monthly: 'Monthly', seasonal: 'Seasonal', yearly: 'Yearly', group: 'Group', period: 'Period',
       pos: '#', player: 'Player', duel: 'Duels', rank: 'Rank', total: 'Total', you: 'you',
       rules: 'Duel games: win 3, draw 1, loss 0. Score games: rank points inside your group (1st = 20 ... 20th = 1). Total = all points added.',
-      times: 'My best winning times', loading: 'Loading...', offline: 'Cannot reach the league server. Check your internet and try again.',
+      times: 'My best winning times', mine: 'My results by game', pts: 'pts', of: 'of', noRes: 'No game results yet. Play a score game, then tap Refresh.', tapGame: 'Tap a game to see its table.', duelRow: 'Duel games (all)', loading: 'Loading...', offline: 'Cannot reach the league server. Check your internet and try again.',
       taken: 'This nickname is already taken. Try another.', bad: 'Use 3-16 letters, digits, space, - or _.', empty: 'No players yet.' },
     fa: { title: 'لیگ', sub: 'با ۱۹ بازیکن دیگر رقابت کن. جدول هفتگی، ماهانه، فصلی و سالانه. فقط یک نام مستعار: بدون رمز و ایمیل.',
       nick: 'یک نام مستعار انتخاب کن (۳ تا ۱۶ حرف یا رقم)', join: 'ورود به لیگ', change: 'تغییر نام مستعار', refresh: 'تازه‌سازی',
       weekly: 'هفتگی', monthly: 'ماهانه', seasonal: 'فصلی', yearly: 'سالانه', group: 'گروه', period: 'دوره',
       pos: '#', player: 'بازیکن', duel: 'دوئل', rank: 'رتبه', total: 'جمع', you: 'شما',
       rules: 'بازی‌های دونفره: برد ۳، مساوی ۱، باخت ۰. بازی‌های امتیازی: امتیاز رتبه در گروه شما (اول = ۲۰ ... بیستم = ۱). جمع = همهٔ امتیازها.',
-      times: 'سریع‌ترین زمان‌های برد من', loading: 'در حال بارگیری...', offline: 'به سرور لیگ وصل نشد. اینترنت را بررسی کن و دوباره امتحان کن.',
+      times: 'سریع‌ترین زمان‌های برد من', mine: 'نتایج من به تفکیک بازی', pts: 'امتیاز', of: 'از', noRes: 'هنوز نتیجه‌ای نیست. یک بازی امتیازی انجام بده و تازه‌سازی را بزن.', tapGame: 'روی یک بازی بزن تا جدولش را ببینی.', duelRow: 'بازی‌های دونفره (همه)', loading: 'در حال بارگیری...', offline: 'به سرور لیگ وصل نشد. اینترنت را بررسی کن و دوباره امتحان کن.',
       taken: 'این نام مستعار قبلاً گرفته شده. نام دیگری امتحان کن.', bad: 'از ۳ تا ۱۶ حرف، رقم، فاصله، - یا _ استفاده کن.', empty: 'هنوز بازیکنی نیست.' },
     azb: { title: 'لیقا', sub: '۱۹ باشقا اویونچو ایله یاریش. هفتهلیک، آیلیق، فصیللیک و ایللیک جدول‌لر. یالنیز تخلّص: پارول و ایمیل یوخ.',
       nick: 'بیر تخلّص سئچ (۳ دن ۱۶ یا قدر حرف یا رقم)', join: 'لیقایا قوشول', change: 'تخلّصو دَیشدیر', refresh: 'یئنیله',
       weekly: 'هفتهلیک', monthly: 'آیلیق', seasonal: 'فصیللیک', yearly: 'ایللیک', group: 'قروپ', period: 'دؤوره',
       pos: '#', player: 'اویونچو', duel: 'دوئل', rank: 'رتبه', total: 'جَم', you: 'سن',
       rules: 'ایکی نفرلیک اویونلار: اوتما ۳، بَرابَر ۱، اوتولما ۰. نتیجه اویونلاری: قروپوندا رتبه بالی (۱-جی = ۲۰ ... ۲۰-جی = ۱). جَم = بوتون بال‌لار.',
-      times: 'اَن سورَتلی اوتما زامانلاریم', loading: 'یوکلنیر...', offline: 'لیقا سروری ایله باغلانتی یوخدور. اینترنتی یوخلا و یئنیدن سیناقدان کئچیر.',
+      times: 'اَن سورَتلی اوتما زامانلاریم', mine: 'اویونلار اۆزرە نتیجه‌لریم', pts: 'بال', of: 'دن', noRes: 'هله نتیجه یوخدور. بیر نتیجه اویونو اوینا و یئنیلەیە باس.', tapGame: 'جدولونو گؤرمک اوچون بیر اویونا باس.', duelRow: 'ایکی نفرلیک اویونلار (هامیسی)', loading: 'یوکلنیر...', offline: 'لیقا سروری ایله باغلانتی یوخدور. اینترنتی یوخلا و یئنیدن سیناقدان کئچیر.',
       taken: 'بو تخلّص آرتیق توتولوب. باشقاسینی سین.', bad: '۳ دن ۱۶ یا قدر حرف، رقم، بوشلوق، - یا _ ایشلت.', empty: 'هله اویونچو یوخدور.' }
   },
   tab: 'weekly', timer: null, busy: false
@@ -26090,13 +26090,53 @@ function lgRenderJoin(msg) {
   go.addEventListener('click', submit);
   inp.addEventListener('keypress', e => { if (e.key === 'Enter') submit(); });
 }
+
+/* names and formats for the per-game league rows */
+function lgGameMap() {
+  const m = {};
+  SCORE_SOURCES.forEach(src => {
+    const b = src.key.replace('-stats', ''), lab = k => { const f = src.fields.find(x => x.k === k); return f ? f.label : k; };
+    m[b + '_b'] = { n: src.name + ' — ' + lab('best'), low: false };
+    m[b + '_bt'] = { n: src.name + ' — ' + lab('bestTimed'), low: false };
+    m[b + '_tm'] = { n: src.name + ' — Best time', low: true };
+    m[b + '_tw'] = { n: src.name + ' — Best winning time', low: true };
+  });
+  return m;
+}
+function lgVal(info, v) { return info && info.low ? formatScoreClock(Math.round(-v) * 1000) : String(Math.round(v)); }
+async function lgLoadMine(tab) {
+  const box = document.getElementById('lgMine'); if (!box) return;
+  try {
+    const r = await fetch(LG.url + '/mine?type=' + tab + '&pid=' + lgPid(), { cache: 'no-store' });
+    const j = await r.json();
+    if (!r.ok || LG.tab !== tab || !document.getElementById('lgMine')) return;
+    const map = lgGameMap();
+    const rows = j.games.map((g, i) => {
+      const info = map[g.game] || { n: g.game, low: false };
+      return '<div class="lgRow" data-g="' + btEsc(g.game) + '" style="display:flex;justify-content:space-between;gap:8px;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.1);cursor:pointer;font-size:13px;">' +
+        '<span style="flex:1 1 auto;">' + btEsc(info.n) + '</span><span><b>' + lgVal(info, g.val) + '</b> · #' + g.rank + ' ' + lgT('of') + ' ' + g.of + ' · +' + g.pts + ' ' + lgT('pts') + '</span></div><div class="lgDet" id="lgDet_' + i + '"></div>';
+    }).join('');
+    const duel = '<div style="display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.1);font-size:13px;"><span>' + lgT('duelRow') + '</span><span><b>' + j.duel.pts + '</b> ' + lgT('pts') + ' · ' + j.duel.played + '</span></div>';
+    box.innerHTML = '<h3 class="hub-section-title" style="margin-top:18px;">' + lgT('mine') + '</h3>' + duel + (rows || '<p style="font-size:13px;opacity:.85;">' + lgT('noRes') + '</p>') + (rows ? '<p style="font-size:12px;opacity:.8;margin:8px 0 0;">' + lgT('tapGame') + '</p>' : '');
+    box.querySelectorAll('.lgRow').forEach((row, i) => row.addEventListener('click', async () => {
+      const det = document.getElementById('lgDet_' + i);
+      if (det.innerHTML) { det.innerHTML = ''; return; }
+      det.textContent = lgT('loading');
+      try {
+        const rr = await fetch(LG.url + '/game?type=' + tab + '&pid=' + lgPid() + '&game=' + encodeURIComponent(row.dataset.g), { cache: 'no-store' });
+        const jj = await rr.json(); const info = map[row.dataset.g];
+        det.innerHTML = '<table style="width:100%;border-collapse:collapse;text-align:center;font-size:13px;margin:4px 0 10px;background:rgba(255,255,255,.05);">' + (jj.players || []).map(p => '<tr' + (p.me ? ' style="background:rgba(217,179,108,.22);font-weight:700;"' : '') + '><td>' + p.pos + '</td><td style="text-align:start;">' + btEsc(p.nick) + (p.me ? ' (' + lgT('you') + ')' : '') + '</td><td>' + lgVal(info, p.val) + '</td></tr>').join('') + '</table>';
+      } catch (e) { det.textContent = lgT('offline'); }
+    }));
+  } catch (e) { box.textContent = ''; }
+}
 async function renderLeague() {
   if (!lgNick()) { lgRenderJoin(); return; }
   lgStart();
   const tabs = LG.types.map(t => '<button class="diff-btn' + (t === LG.tab ? ' active' : '') + '" data-t="' + t + '" style="flex:1 1 auto;">' + lgT(t) + '</button>').join('');
   view.innerHTML = '<h2 class="game-title">🏅 ' + lgT('title') + ' · ' + btEsc(lgNick()) + '</h2>' +
     '<div class="ch-tier-row" style="display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;">' + tabs + '</div>' +
-    '<div id="lgBody" style="min-height:120px;">' + lgT('loading') + '</div>' +
+    '<div id="lgBody" style="min-height:120px;">' + lgT('loading') + '</div><div id="lgMine"></div>' +
     '<div class="btn-row" style="margin-top:14px;"><button class="btn" id="lgRef" type="button">' + lgT('refresh') + '</button><button class="btn ghost" id="lgChg" type="button">' + lgT('change') + '</button></div>' +
     '<p style="font-size:12px;opacity:.85;margin:14px 0 8px;">' + lgT('rules') + '</p>' + lgTimesHtml() + '<div style="height:22px;"></div>';
   faDir(view);
@@ -26114,6 +26154,7 @@ async function renderLeague() {
     const rows = (j.players || []).map(p => '<tr' + (p.me ? ' style="background:rgba(217,179,108,.22);font-weight:700;"' : '') + '><td>' + p.pos + '</td><td style="text-align:start;">' + btEsc(p.nick) + (p.me ? ' (' + lgT('you') + ')' : '') + '</td><td>' + p.duel + '</td><td>' + p.rank + '</td><td><b>' + p.total + '</b></td></tr>').join('');
     body.innerHTML = '<div style="font-size:13px;opacity:.85;margin-bottom:6px;">' + lgT('group') + ' ' + j.group + ' · ' + lgT('period') + ' ' + btEsc(j.period) + '</div>' +
       '<table style="width:100%;border-collapse:collapse;text-align:center;font-size:14px;"><thead><tr style="opacity:.8;"><th>' + lgT('pos') + '</th><th style="text-align:start;">' + lgT('player') + '</th><th>' + lgT('duel') + '</th><th>' + lgT('rank') + '</th><th>' + lgT('total') + '</th></tr></thead><tbody>' + (rows || '<tr><td colspan="5">' + lgT('empty') + '</td></tr>') + '</tbody></table>';
+    lgLoadMine(tab);
   } catch (e) {
     const b = document.getElementById('lgBody'); if (b) b.textContent = lgT('offline');
   }
